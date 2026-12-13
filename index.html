@@ -1070,13 +1070,13 @@ td.t-dok{max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:11px;c
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="5"/><path d="M8.5 12.5L7 22l5-3 5 3-1.5-9.5"/></svg>
     Ranking SPI
   </div>
-  <div class="s-item" onclick="goPage('users',this)" id="si-users" style="color:var(--red);display:none">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-    Manajemen User
-  </div>
   <div class="s-item" onclick="goPage('lg',this)" id="si-lg" style="color:var(--cyan)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
     Log Progress
+  </div>
+  <div class="s-item" onclick="goPage('users',this)" id="si-users" style="color:var(--red);display:none">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    Manajemen User
   </div>
 </aside>
 
@@ -1891,6 +1891,7 @@ td.t-dok{max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:11px;c
       <span class="scw-lbl">Status</span>
       <div class="msel" id="lg-stat" data-all="Semua Status"><button type="button" class="msel-b" onclick="msToggle('lg-stat',event)" aria-label="Status">Semua Status</button><div class="msel-p" hidden></div></div>
       <input type="search" id="lg-q" oninput="buildLg()" placeholder="Cari proyek / kode / no. invoice…" aria-label="Cari" style="min-width:200px">
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);cursor:pointer"><input type="checkbox" id="lg-hide0" checked onchange="buildLg()"> Sembunyikan baris tanpa tanggal/kode</label>
       <span style="flex:1"></span>
       <button type="button" class="scw-dl" onclick="lgExport('xlsx')">⬇ Unduh Excel</button>
       <button type="button" class="scw-dl" onclick="lgExport('csv')">⬇ Unduh CSV</button>
@@ -2796,7 +2797,7 @@ function buildDash(){
   const tot=items.reduce((a,b)=>a+b.val,0);
   let cum=0;const R=36,CX=52,CY=52;let paths='';
   items.forEach(it=>{const a0=cum/tot*2*Math.PI-Math.PI/2,a1=(cum+it.val)/tot*2*Math.PI-Math.PI/2;const x0=CX+R*Math.cos(a0),y0=CY+R*Math.sin(a0),x1=CX+R*Math.cos(a1),y1=CY+R*Math.sin(a1);paths+=`<path d="M${CX},${CY} L${x0},${y0} A${R},${R} 0 ${it.val/tot>.5?1:0} 1 ${x1},${y1} Z" fill="${it.color}" opacity=".88" style="cursor:pointer" onclick="filterToStatus('${it.label}')"/>`;cum+=it.val;});
-  $('donut-status').innerHTML=`<svg viewBox="0 0 104 104" width="96" height="96" style="flex-shrink:0">${paths}<circle cx="${CX}" cy="${CY}" r="19" fill="var(--surf)"/><text x="${CX}" y="${CY+4}" text-anchor="middle" fill="var(--text)" font-size="8" font-weight="800" font-family="var(--mono)">${tot.toLocaleString()}</text></svg><div class="donut-legend">${items.map(it=>`<div class="leg-item" onclick="filterToStatus('${it.label}')"><div class="leg-dot" style="background:${it.color}"></div>${it.label}<div class="leg-val">${it.val.toLocaleString()}</div></div>`).join('')}</div>`;
+  $('donut-status').innerHTML=`<svg viewBox="0 0 104 104" width="150" height="150" style="flex-shrink:0">${paths}<circle cx="${CX}" cy="${CY}" r="19" fill="var(--surf)"/><text x="${CX}" y="${CY+4}" text-anchor="middle" fill="var(--text)" font-size="8" font-weight="800" font-family="var(--mono)">${tot.toLocaleString()}</text></svg><div class="donut-legend">${items.map(it=>`<div class="leg-item" onclick="filterToStatus('${it.label}')"><div class="leg-dot" style="background:${it.color}"></div>${it.label}<div class="leg-val">${it.val.toLocaleString()}</div></div>`).join('')}</div>`;
 
   const aK={};src.forEach(r=>{const a=cl(r[C.AREA])||'?';aK[a]=(aK[a]||0)+num(r[C.NK]);});  // semua status
   const topAK=Object.entries(aK).sort((a,b)=>b[1]-a[1]).slice(0,10);
@@ -5800,9 +5801,10 @@ function buildLg(){
   const f1=$('lg-from').value?Math.round(Date.parse($('lg-from').value)/864e5):null, f2=$('lg-to').value?Math.round(Date.parse($('lg-to').value)/864e5):null;
   const q=($('lg-q').value||'').trim().toLowerCase();
   const sel=id=>msGet(id), pass=(id,v)=>!sel(id).size||sel(id).has(v);
-  const rows=[];
+  const rows=[], hide0=!$('lg-hide0')||$('lg-hide0').checked; let lgHid=0;
   LOG_PROG.forEach(r=>{
     const k=normKode(r[LP.KODE]), p=P[k], d=scwParseDay(r[LP.TGL]);
+    if(hide0&&(d==null||!k||k==='0')){lgHid++; return;}
     if(f1!=null&&(d==null||d<f1)) return; if(f2!=null&&(d==null||d>f2)) return;
     if(!pass('lg-wil',g(p,C.WILAYAH))||!pass('lg-area',g(p,C.AREA))||!pass('lg-jenis',g(p,C.JENIS2)||g(p,C.JENIS))||!pass('lg-tek',g(p,C.PIC_TEK))||!pass('lg-kor',g(p,C.KORWIL_TEK))||!pass('lg-stat',g(p,C.STATUS))) return;
     const nama=cl(r[LP.NAMA])||g(p,C.PROYEK);
@@ -5810,11 +5812,11 @@ function buildLg(){
     const nk=num(r[LP.NK])||num(p&&p[C.NK]), pb=scwPct(r[LP.PCT_BARU]), ps=scwPct(r[LP.PCT_SBLM]), dl=pb-ps;   /* sheet menyimpan % sebagai angka bulat (61.04) → dinormalkan ke pecahan seperti halaman lain */
     rows.push({d,k,nama,p,r,nk,dl,pb,ps});
   });
-  rows.sort((a,b)=>(a.d||0)-(b.d||0)||a.k.localeCompare(b.k));
+  rows.sort((a,b)=>(a.d==null)-(b.d==null)||(b.d||0)-(a.d||0)||a.k.localeCompare(b.k));   /* terbaru di atas, tanpa tanggal di paling bawah */
   LG_ROWS=rows;
   const tot=rows.reduce((a,x)=>a+x.dl*x.nk,0), prj=new Set(rows.map(x=>x.k)).size;
   $('lg-kpi').innerHTML=[['Baris log',rows.length.toLocaleString('id')],['Proyek',prj.toLocaleString('id')],['Total Realisasi (Δ×NK)',fmt(tot,true)]].map(([l,v],i)=>{const c=['var(--cyan)','var(--blue)','var(--green)'][i];return `<div class="mkor-kpi-card" style="border-top:3px solid ${kcB(c)}"><div class="mkor-kpi-l">${l}</div><div class="mkor-kpi-v" style="color:${kcT(c)};font-size:15px">${scwEsc(v)}</div></div>`;}).join('');
-  $('lg-sub').textContent='Sumber: sheet log_progress ('+LOG_PROG.length.toLocaleString('id')+' baris) · '+rows.length.toLocaleString('id')+' baris sesuai filter';
+  $('lg-sub').textContent='Sumber: sheet log_progress ('+LOG_PROG.length.toLocaleString('id')+' baris) · '+rows.length.toLocaleString('id')+' baris sesuai filter'+(lgHid?' · '+lgHid.toLocaleString('id')+' baris tanpa tanggal/kode disembunyikan':'')+(rows.length&&rows[0].d!=null?' · entri terbaru '+lgIso(rows[0].d):'');
   const sh=rows.slice(0,300);
   $('lg-body').innerHTML=sh.map(x=>`<tr><td>${lgIso(x.d)}</td><td style="font-family:var(--mono)">${x.k}</td><td>${scwEsc(x.nama)}</td><td>${scwEsc(g(x.p,C.AREA))}</td><td>${scwEsc(g(x.p,C.PIC_TEK))}</td><td>${xPct(x.ps)}%</td><td>${xPct(x.pb)}%</td><td>${xPct(x.dl)}%</td><td>${fmt(x.nk,true)}</td><td>${fmt(x.dl*x.nk,true)}</td><td>${fmt(num(x.r[LP.TAGIHAN]),true)}</td><td>${scwEsc(cl(x.r[LP.NO_INV]))}</td><td>${scwEsc(cl(x.r[LP.KET]))}</td></tr>`).join('')||'<tr><td colspan="13" style="text-align:center;padding:24px;color:var(--text3)">Tidak ada data</td></tr>';
   $('lg-note').textContent=rows.length>300?'Menampilkan 300 baris pertama; file unduhan memuat seluruh '+rows.length.toLocaleString('id')+' baris.':'';
@@ -6246,23 +6248,25 @@ function buildCCCharts() {
 
   // % Pemakaian Anggaran per proyek top 15 — klik bar → scroll & highlight tabel
   const topAngg = [...CC_F].filter(r=>r.pct_angg>0).sort((a,b)=>b.pct_angg-a.pct_angg).slice(0,15);
-  const maxAngg = Math.max(...topAngg.map(r=>r.pct_angg), 100);
-
+  const CAP_ANGG = 200;   /* skala batang dibatasi 200% agar satu proyek janggal tidak membuat batang lain tak terlihat */
   $('cc-bar-angg').innerHTML = topAngg.map(r=>{
     const cls = r.pct_angg>100?'budget-over':r.pct_angg>80?'budget-warn':'budget-ok';
     const name = r.proyek.split(' ').slice(0,4).join(' ');
+    const odd = r.pct_angg>300;      /* >300%: hampir pasti HPP belum diisi / salah */
+    const txt = odd ? '>300%' : r.pct_angg.toFixed(1).replace('.',',')+'%';
+    const tip = r.proyek+'\nHPP '+fmt(r.hpp,true)+' · Realisasi '+fmt(r.realisasi,true)+(odd?'\n⚠ Pemakaian di luar kewajaran — periksa nilai HPP proyek ini':'')+'\nKlik untuk highlight di tabel';
     return `<div class="bar-row cc-clickbar"
       onclick="ccFilterByProyek(${jsq(r.kode)},this)"
-      title="${r.proyek}\nKlik untuk highlight di tabel"
+      title="${scwEsc(tip)}"
       style="cursor:pointer;border-radius:6px;padding:3px 4px;transition:background .15s"
       onmouseenter="this.style.background='var(--surf2)'" onmouseleave="this.style.background='transparent'">
-      <div class="bar-lbl" style="font-size:10px">${name}</div>
-      <div class="bar-track"><div class="bar-fill ${cls}" style="width:${Math.min(100,r.pct_angg/maxAngg*100).toFixed(1)}%">
-        <span class="bar-txt">${r.pct_angg.toFixed(1)}%</span>
-      </div></div>
+      <div class="bar-lbl" style="font-size:10px">${scwEsc(name)}</div>
+      <div class="bar-track"><div class="bar-fill ${cls}" style="width:${Math.min(100,r.pct_angg/CAP_ANGG*100).toFixed(1)}%"></div>
+        <span style="position:absolute;left:${(100/CAP_ANGG*100).toFixed(1)}%;top:-1px;bottom:-1px;width:0;border-left:1px dashed var(--text4)" title="100% anggaran"></span></div>
+      <span style="font-family:var(--mono);font-size:10.5px;font-weight:700;width:56px;text-align:right;flex-shrink:0;color:${odd?'var(--amber)':'var(--text)'}">${odd?'⚠ ':''}${txt}</span>
       ${arrowHtml(r.arrow)}
     </div>`;
-  }).join('') + `<div style="font-size:10px;color:var(--text4);margin-top:6px;font-style:italic">💡 Klik bar untuk lihat detail di tabel</div>`;
+  }).join('') + `<div style="font-size:10px;color:var(--text4);margin-top:6px;font-style:italic">Garis putus-putus = 100% anggaran · skala batang maks. 200% · tanda ⚠ = lebih dari 300%, periksa HPP · klik bar untuk melihat di tabel</div>`;
 }
 
 /* ── Click handler: filter tabel CC ke area tertentu ── */
@@ -6713,6 +6717,25 @@ async function userSave(){
     umClose(); toast(j.baru?'User ditambahkan':'User diperbarui','ok'); userLoad(true);
   }catch(e){ b.disabled=false; b.textContent='Simpan'; er('Tidak bisa menghubungi server: '+e.message); }
 }
+
+
+/* ══ Kartu KPI rata: jumlah kolom dibagi rata agar baris terakhir tidak tinggal 1–2 kartu ══ */
+const KPI_SEL=[['.mg-kpi',190],['.mkor-kpi',170],['.cc-kpi-row',175],['.stat-row',162],['.fin-kpi',195],['.bb-kpi-row',170]];
+function kpiBalance(el,min){
+  const n=el.children.length; if(!n||!el.offsetParent) return;
+  const cs=getComputedStyle(el), gap=parseFloat(cs.columnGap)||10, w=el.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);
+  if(w<=0) return;
+  const maxC=Math.max(1,Math.floor((w+gap)/(min+gap))), rows=Math.ceil(n/maxC), cols=Math.max(1,Math.ceil(n/rows));
+  const v='repeat('+cols+',minmax(0,1fr))'; if(el.style.gridTemplateColumns!==v) el.style.gridTemplateColumns=v;
+}
+(function(){
+  if(typeof ResizeObserver==='undefined') return;
+  const ro=new ResizeObserver(es=>es.forEach(e=>{const m=e.target._kmin; try{kpiBalance(e.target,m);}catch(x){}}));
+  const arm=()=>KPI_SEL.forEach(([sel,min])=>document.querySelectorAll(sel).forEach(el=>{ if(!el._kmin){el._kmin=min; ro.observe(el);} }));
+  document.addEventListener('DOMContentLoaded',arm); arm();
+  /* isi kartu dibuat ulang setelah data tiba → hitung ulang */
+  new MutationObserver(ms=>{ms.forEach(m=>{const t=m.target; if(t._kmin) kpiBalance(t,t._kmin);});}).observe(document.body,{childList:true,subtree:true});
+})();
 
 /* ══ INIT ══ */
 window.onload=()=>{
