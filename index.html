@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#070e1a">
-<script>try{var t=localStorage.getItem("theme3")||"sticker",d=document.documentElement;if(t==="light"||t==="sticker")d.setAttribute("data-theme","light");if(t==="sticker")d.setAttribute("data-sticker","1")}catch(e){document.documentElement.setAttribute("data-theme","light");document.documentElement.setAttribute("data-sticker","1")}</script>
+<script>try{var t=localStorage.getItem("theme");if(t==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -527,7 +527,7 @@ td.t-dok{max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:11px;c
 @media(max-width:900px){.mg-grid{grid-template-columns:1fr}.mg-kv{font-size:20px}}
 @media print{
   @page{size:A4 landscape;margin:10mm}
-  #topbar,#tick,#sidebar,.sidebar,.bnav,#tgt-toasts,.mg-ctl,.theme-btn,#tipbox,#loader{display:none!important}
+  #topbar,#sidebar,.sidebar,.bnav,#tgt-toasts,.mg-ctl,.theme-btn,#tipbox,#loader{display:none!important}
   html,body{background:#fff!important;color:#000!important}
   #main{margin:0!important;padding:0!important}
   .page{display:none!important}.page.active{display:block!important}
@@ -949,90 +949,31 @@ td.t-dok{max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:11px;c
 .sync-note{background:var(--orange-d);border:1px solid var(--orange);border-radius:8px;padding:9px 13px;font-size:11px;color:var(--orange);margin-bottom:12px;line-height:1.5}
 @media(max-width:768px){.bb-kredit,.bb-saldo{display:none}.bb-tgl{min-width:72px}}
 
-/* ══ TEMA ATLASSIAN (kanvas putih, biru #1868db, panel navy #101214, confetti hanya di panel gelap) ══ */
-#loader{--k-dark:#101214;--k-aqua:#fca700;--k-mint:#101214;--k-ink:#fff;background:#101214;color:#fff}
-#loader .sp,#loader .wl,#loader .gt{background:#101214}
-#loader .ld-bar{background:rgba(255,255,255,.16);height:4px;border:0;border-radius:4px}
-#loader .ld-fill{background:#4d8ced;border-radius:4px}
-#loader .ld-msg{color:#b7b9be}.sp-by{color:#fff;font-weight:500}.sp-tag{color:#d5d8dc;font-weight:400}
-.sp-tile{border:0;box-shadow:none;border-radius:24px;background:#fff}
-.sp-ring{border-color:#4d8ced}
-.sp-name{font-weight:500;letter-spacing:.012em;line-height:1.1}
-.cf{position:absolute;pointer-events:none;z-index:1}
-.cf.a{background:#bf63f3;width:150px;height:240px;left:-30px;top:50px;clip-path:polygon(0 0,100% 10%,62% 100%,0 88%)}
-.cf.b{background:#fca700;width:130px;height:70px;left:0;bottom:70px;clip-path:polygon(0 18%,100% 0,86% 100%,0 82%)}
-.cf.c{background:#4d8ced;width:170px;height:200px;right:-36px;top:90px;clip-path:polygon(34% 0,100% 0,100% 90%,0 100%)}
-.cf.d{background:#36b37e;width:120px;height:110px;right:0;bottom:50px;clip-path:polygon(24% 0,100% 14%,100% 100%,0 86%)}
-@media (max-width:640px){.cf.a{width:70px;height:130px;top:40px;left:-16px}.cf.b{width:64px;height:40px;bottom:40px}.cf.c{width:80px;height:110px;right:-18px;top:60px}.cf.d{width:62px;height:60px;bottom:30px}}
-#loader .wl,#loader .gt{padding-top:22px}
-.wl-top{font-weight:500;font-size:15px;background:transparent;border:1px solid rgba(255,255,255,.35);border-radius:10000px;padding:6px 16px 6px 6px;text-transform:none;letter-spacing:0;position:relative;z-index:2}
-.wl-top .mini{border:0;box-shadow:none}
-.orb::before{background:transparent;border:1px dashed rgba(255,255,255,.35)}
-.orb-spoke{background:rgba(255,255,255,.3);height:1px}
-.orb-ic{background:#fff!important;border:0;box-shadow:none}
-.orb-ic svg{stroke:#1868db}
-.orb-core{background:#fff;border:0;box-shadow:none}
-.wl-h,.wl-p,.wl-btn,.wl-skip,.orb,.wl-ins{position:relative;z-index:2}
-.wl-h{font-size:clamp(30px,8vw,48px);font-weight:500;text-transform:none;line-height:1.1;letter-spacing:.012em;max-width:520px;color:#fff}
-.wl-p{color:#d5d8dc;font-weight:400;font-size:15px}
-.wl-btn{border-radius:10000px;font-weight:500;letter-spacing:0;border:0;box-shadow:none;font-size:16px}
-.wl-btn.pri{background:#fca700;color:#101214;border:0;box-shadow:none}
-.wl-btn.sec{background:transparent;color:#fff;border:1px solid #fff}
-.wl-ins{background:#fff;border:0;border-radius:20px;color:#101214}
-.wl-ins .ic{background:#e9f2fe;border:0}.wl-ins .ic svg{stroke:#1868db}.wl-ins span{color:#42526e}.wl-ins b{color:#101214}
-.wl-ins button.go{background:#1868db;color:#fff;border-radius:10000px}
-.wl-skip{color:#b7b9be}
-.gt-card{background:#fff;color:#101214;border-radius:20px;padding:28px 24px;position:relative;z-index:2}
-.gt h1{font-size:28px;font-weight:500;text-transform:none;line-height:1.2;color:#101214}.gt p.s{color:#42526e;font-weight:400}
-.gt-logo{border:0;box-shadow:none;border-radius:18px;background:#101214}
-.gt label{color:#101214;font-weight:500}
-.gt input[type=email],.gt input[type=password]{border:1px solid #b7b9be;border-radius:8px;height:44px;padding:0 14px;color:#101214;background:#fff}
-.gt input:focus{border-color:#1868db;box-shadow:0 0 0 3px rgba(24,104,219,.25)}
-.gt .rm{color:#42526e}.gt .hint{color:#42526e}
-.gt .wl-btn.pri{background:#1868db;color:#fff}
-.gt .err{background:#ffeceb;border:1px solid #f5b3ae;color:#ae2e24;border-radius:8px}
-@media (max-height:760px){#loader .wl,#loader .gt{padding-top:16px}.wl-h{font-size:clamp(24px,7vw,34px);margin:4px 0}.gt-card{padding:18px}}
-@media (max-height:600px){.wl-h{font-size:22px}}
-
-/* — dashboard — */
-:root[data-sticker]{--bg:#f4f5f7;--surf:#fff;--surf2:#f7f8f9;--surf3:#f0f1f2;--surf4:#e3e5e8;--border:#dfe1e6;--border2:#ebecf0;--blue:#1868db;--blue-d:#e9f2fe;--blue-g:#f3f8ff;--text:#101214;--text2:#292a2e;--text3:#42526e;--text4:#6b778c;--r:8px;--r2:20px}
-:root[data-sticker] body{background:#f4f5f7}
-:root[data-sticker] #topbar{background:#fff;backdrop-filter:none;border-bottom:1px solid #ebecf0}
-:root[data-sticker] #sidebar{background:#fff;border-right:1px solid #ebecf0;padding:10px 8px}
-:root[data-sticker] .s-item{border-left:none;border-radius:8px;margin:1px 0;padding:8px 12px}
-:root[data-sticker] .s-item:hover{background:#f0f1f2;color:#101214}
-:root[data-sticker] .s-item.active{background:#e9f2fe;color:#1868db;font-weight:600}
-:root[data-sticker] .s-item.active .s-badge{background:#fff;color:#1868db}
-:root[data-sticker] .s-sec{color:#6b778c}
-:root[data-sticker] .sc,:root[data-sticker] .fk,:root[data-sticker] .mg-k,:root[data-sticker] .tbl-wrap,:root[data-sticker] .filter-bar,:root[data-sticker] .mgt-wrap,:root[data-sticker] .chart-box{background:#fff;border:1px solid #ebecf0;border-radius:20px;box-shadow:rgba(9,30,66,.25) 0 1px 1px 0,rgba(9,30,66,.31) 0 0 1px 0!important}
-:root[data-sticker] .modal,:root[data-sticker] .um-box{border:0;border-radius:20px;box-shadow:rgba(9,30,66,.25) 0 8px 12px,rgba(9,30,66,.31) 0 0 1px}
-:root[data-sticker] .u-menu{border:1px solid #ebecf0;border-radius:12px;box-shadow:rgba(9,30,66,.25) 0 4px 8px,rgba(9,30,66,.31) 0 0 1px}
-:root[data-sticker] .sc::after{display:none}
-:root[data-sticker] .sc:hover{border-color:#b7b9be;transform:none}
-:root[data-sticker] .mg-k{border-left-width:1px}
-:root[data-sticker] .mg-k.good{box-shadow:inset 4px 0 0 var(--green),rgba(9,30,66,.25) 0 1px 1px!important}
-:root[data-sticker] .mg-k.warn{box-shadow:inset 4px 0 0 var(--amber),rgba(9,30,66,.25) 0 1px 1px!important}
-:root[data-sticker] .mg-k.bad{box-shadow:inset 4px 0 0 var(--red),rgba(9,30,66,.25) 0 1px 1px!important}
-:root[data-sticker] .mg-k.neu{box-shadow:inset 4px 0 0 #1868db,rgba(9,30,66,.25) 0 1px 1px!important}
-:root[data-sticker] .sc-label{letter-spacing:.3px}
-:root[data-sticker] thead th{background:#f7f8f9;border-bottom:1px solid #dfe1e6;color:#42526e}
-:root[data-sticker] tbody tr:hover td{background:#f3f8ff}
-:root[data-sticker] [class*="btn"]:not(.s-item):not(.bnav-i),:root[data-sticker] .fb-clear,:root[data-sticker] .fb-export,:root[data-sticker] .top-btn{border-radius:10000px}
-:root[data-sticker] .top-btn.sync{background:#1868db;color:#fff;border-color:#1868db}
-:root[data-sticker] .top-btn.sync:hover{background:#1558bc;border-color:#1558bc}
-:root[data-sticker] .theme-btn,:root[data-sticker] .u-chip>button{background:#fff;border:1px solid #dfe1e6;border-radius:10000px;color:#101214}
-:root[data-sticker] .theme-btn:hover{background:#f0f1f2}
-:root[data-sticker] .u-av{background:#1868db}
-:root[data-sticker] .filter-bar input,:root[data-sticker] .filter-bar select,:root[data-sticker] #main select,:root[data-sticker] #main input[type=text],:root[data-sticker] #main input[type=search],:root[data-sticker] #main input[type=date],:root[data-sticker] #main input:not([type]){border:1px solid #b7b9be;border-radius:8px;background:#fff;color:#101214}
-:root[data-sticker] .filter-bar input:focus,:root[data-sticker] .filter-bar select:focus{border-color:#1868db;box-shadow:0 0 0 2px rgba(24,104,219,.2)}
-:root[data-sticker] .msel-b{border:1px solid #b7b9be;border-radius:8px;background:#fff}
-:root[data-sticker] .msel-p{border:1px solid #dfe1e6;border-radius:12px;box-shadow:rgba(9,30,66,.25) 0 4px 8px,rgba(9,30,66,.31) 0 0 1px}
-:root[data-sticker] .fb-clear,:root[data-sticker] .fb-export{border-color:#b7b9be;color:#101214;background:#fff}
-:root[data-sticker] .fb-export{background:#e9f2fe;color:#1868db;border-color:#1868db}
-:root[data-sticker] .fb-clear:hover,:root[data-sticker] .fb-export:hover{background:#1868db;color:#fff;border-color:#1868db}
-:root[data-sticker] .bnav{background:#fff;border-top:1px solid #ebecf0;backdrop-filter:none}
-:root[data-sticker] .sec-title{font-weight:600}
-@media print{.cf{display:none!important}}
+/* ══ TAMPILAN COCKPIT (gelap & terang) ══ */
+:root{--bg:#060d1f;--surf:#0b1730;--surf2:#0f1d3a;--surf3:#12244a;--surf4:#17294d;--border:#17294d;--border2:#12244a;--cyan:#22d3ee;--cyan-d:rgba(34,211,238,.13);--text:#e6edf7;--text2:#c3d0e6;--text3:#9db2d3;--text4:#8aa0c4;--r:10px;--r2:14px;--ck-act-bg:#12376b;--ck-act-bd:rgba(34,211,238,.35);--ck-act-tx:#e6f6ff;--ck-glow:#0e2a52}
+:root[data-theme="light"]{--bg:#eef3fa;--surf:#ffffff;--surf2:#f5f8fd;--surf3:#e8eff8;--surf4:#dbe5f2;--border:#d5e0ef;--border2:#e3ebf5;--cyan:#0e8ba3;--cyan-d:rgba(14,139,163,.10);--text:#0b1730;--text2:#2b3b57;--text3:#4a5c7a;--text4:#6b7c99;--ck-act-bg:#e0f2fe;--ck-act-bd:rgba(8,145,178,.45);--ck-act-tx:#0369a1;--ck-glow:#cfe2fb}
+body{background:radial-gradient(1200px 500px at 15% -10%,var(--ck-glow) 0,transparent 60%),var(--bg);background-attachment:fixed}
+#topbar{background:color-mix(in srgb,var(--bg) 88%,transparent)!important;border-bottom:1px solid var(--border)}
+#sidebar{background:var(--surf);border-right:1px solid var(--border)}
+.s-item{border-left:none;border-radius:9px;margin:1px 8px;padding:8px 11px;border:1px solid transparent}
+.s-item.active{background:var(--ck-act-bg);color:var(--ck-act-tx);border-color:var(--ck-act-bd);font-weight:700}
+.s-item.active .s-badge{background:rgba(255,255,255,.14);color:inherit}
+:root[data-theme="light"] .s-item.active .s-badge{background:#fff}
+.sc,.fk,.mg-k,.tbl-wrap,.filter-bar,.cc-kpi,.chart-box{border-radius:14px;box-shadow:none!important;border:1px solid var(--border)}
+.sc{padding:15px 17px}
+.sc::after{display:none}
+.sc:hover{border-color:var(--cyan);transform:none}
+.sc-label{letter-spacing:.6px}
+.sc-val{font-size:24px;font-weight:700}
+.mg-k{border-left-width:1px}
+.mg-k.good{border-color:rgba(52,211,153,.55)}.mg-k.warn{border-color:rgba(251,191,36,.55)}.mg-k.bad{border-color:rgba(248,113,113,.6)}.mg-k.neu{border-color:var(--cyan)}
+thead th{background:var(--surf2)}
+.top-btn,.fb-clear,.fb-export,.theme-btn{border-radius:9px}
+.top-btn.sync{background:var(--cyan-d);border-color:var(--cyan);color:var(--cyan)}
+.top-btn.sync:hover{background:var(--cyan);color:#06202a}
+.filter-bar input,.filter-bar select,.msel-b{border-radius:9px}
+.modal,.um-box{border-radius:16px;border:1px solid var(--border)}
+.sec-title{letter-spacing:.2px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
@@ -1040,7 +981,7 @@ td.t-dok{max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:11px;c
 
 <!-- LOADER -->
 <div id="loader">
-    <section class="sp" aria-label="Memuat">
+  <section class="sp" aria-label="Memuat">
     <div class="sp-mid">
       <div class="sp-ringw"><span class="sp-ring"></span><span class="sp-ring r2"></span><div class="sp-tile"><img id="sp-logo" alt="Sandana"></div></div>
       <div class="sp-name">Controller Sandana</div>
@@ -1053,7 +994,6 @@ td.t-dok{max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:11px;c
     </div>
   </section>
   <section class="wl" aria-label="Selamat datang">
-    <i class="cf a"></i><i class="cf b"></i><i class="cf c"></i><i class="cf d"></i>
     <div class="wl-top"><span class="mini"><img id="wl-mini" alt=""></span>Project Controller</div>
     <div class="orb" aria-hidden="true">
       <div class="orb-spin">
@@ -1072,7 +1012,6 @@ td.t-dok{max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:11px;c
     <button type="button" class="wl-skip" onclick="wlSkipForever()">Jangan tampilkan layar ini lagi</button>
   </section>
   <section class="gt" aria-label="Masuk">
-    <i class="cf a"></i><i class="cf b"></i><i class="cf c"></i><i class="cf d"></i>
     <div class="gt-card">
       <div class="gt-logo"><img id="gt-logo" alt=""></div>
       <h1>Masuk</h1>
@@ -1107,7 +1046,7 @@ td.t-dok{max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:11px;c
     </button>
     <div class="u-chip" id="u-chip" style="display:none"><button type="button" onclick="userMenuToggle(event)" aria-label="Akun"><span class="u-av" id="u-av">?</span><span id="u-name" class="hide-sm"></span></button>
       <div class="u-menu" id="u-menu"><div class="who"><b id="u-n2"></b><span id="u-e2"></span><br><span class="u-role" id="u-r2"></span></div>
-        <button type="button" id="u-theme" onclick="toggleTheme()">🎨 Tema</button><button type="button" onclick="userPinOpen()">🔑 Ganti PIN</button><button type="button" id="u-adm" style="display:none" onclick="goPage('users');userMenuToggle()">👥 Manajemen User</button><button type="button" onclick="authLogout()">⎋ Keluar</button></div></div>
+        <button type="button" onclick="userPinOpen()">🔑 Ganti PIN</button><button type="button" id="u-adm" style="display:none" onclick="goPage('users');userMenuToggle()">👥 Manajemen User</button><button type="button" onclick="authLogout()">⎋ Keluar</button></div></div>
     <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Ganti tema terang / gelap">🌓</button>
     <div class="dot" id="conn-dot"></div>
     <span id="last-sync">—</span>
@@ -5223,7 +5162,7 @@ function scwBuildModel(){
 }
 
 function scwPeriodText(M){
-  const f=[['Wilayah','scw-wil'],['Area','scw-area'],['SC','scw-sc'],['Korwil','scw-kor'],['Jenis','scw-jenis'],['Status','scw-stat']].filter(x=>msGet(x[1]).size).map(x=>x[0]+': '+[...msGet(x[1])].join(', '));
+  const f=[['Wilayah','scw-wil'],['Area','scw-area'],['SC','scw-sc'],['Korwil','scw-kor'],['Jenis','scw-jenis'],['Status','scw-stat']].filter(x=>msGet(x[1]).size).map(x=>{const v=[...msGet(x[1])];return x[0]+': '+(v.length===1?v[0]:v.length+' dipilih');});
   const base=M.single?(M.sel.length?M.sel.map(w=>'W'+w.n+' ('+w.label+')').join(' · '):'—'):M.range+' · kolom per '+(M.gran==='w'?'minggu':'bulan')+' ('+M.sel.length+')';
   return base+(f.length?' · '+f.join(' · '):'');
 }
@@ -7007,19 +6946,12 @@ apply();
 })();
 </script>
 <script>
-function themeNow(){const r=document.documentElement;return r.hasAttribute('data-sticker')?'sticker':(r.getAttribute('data-theme')==='light'?'light':'dark');}
-function setTheme(t){const r=document.documentElement;r.removeAttribute('data-sticker');
-  if(t==='dark')r.removeAttribute('data-theme');else r.setAttribute('data-theme','light');
-  if(t==='sticker')r.setAttribute('data-sticker','1');
-  try{localStorage.setItem('theme3',t);}catch(e){}
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#070e1a':(t==='sticker'?'#f4f5f7':'#f3f5f9');
-  const b=document.getElementById('theme-btn');if(b){b.textContent=t==='sticker'?'🎨':(t==='light'?'☀️':'🌙');b.title='Tema: '+({sticker:'Atlassian',light:'Terang',dark:'Gelap'})[t]+' (klik untuk ganti)';}
-  const u=document.getElementById('u-theme');if(u)u.textContent='🎨 Tema: '+({sticker:'Atlassian',light:'Terang',dark:'Gelap'})[t];
-  try{window.dispatchEvent(new Event('resize'));}catch(e){}
+function toggleTheme(){const r=document.documentElement;const light=r.getAttribute('data-theme')!=='light';
+  if(light)r.setAttribute('data-theme','light');else r.removeAttribute('data-theme');
+  try{localStorage.setItem('theme',light?'light':'dark');}catch(e){}
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=light?'#f3f5f9':'#070e1a';
+  try{if(typeof goPage==='function'&&window.CURRENT_PAGE&&typeof buildAll==='function'){}}catch(e){}
 }
-function toggleTheme(){const o=['sticker','light','dark'];setTheme(o[(o.indexOf(themeNow())+1)%3]);}
-(function(){const ini=()=>{try{setTheme(themeNow());const ls=document.getElementById('last-sync');if(ls&&window.MutationObserver){const up=()=>{const t=ls.textContent||'';document.querySelectorAll('#tick .tk-s').forEach(e=>e.textContent=t&&t!=='—'?'Data '+t:'Data Google Sheets');};up();new MutationObserver(up).observe(ls,{childList:true,characterData:true,subtree:true});}}catch(e){}};
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ini);else ini();})();
 </script>
 <script>
 /* ── RINGKASAN MANAJEMEN ── */
