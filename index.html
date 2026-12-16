@@ -1483,6 +1483,10 @@ td.t-dok{max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:11px;c
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Unduh Gambar
       </button>
+      <button type="button" class="scw-dl" onclick="downloadScwImageMonthly()" title="Satu tabel per bulan (Jan, Feb, …). Gambar dibagi per 4 bulan agar tetap terbaca, ditambah satu gambar TOTAL. Hanya untuk kolom &quot;Per bulan&quot;.">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Unduh Gambar per Bulan
+      </button>
     </div>
     <details class="scw-set" id="scw-set">
       <summary>✏️ Edit NB &amp; pengaturan gambar unduhan</summary>
@@ -5636,6 +5640,35 @@ async function downloadScwImage(){
   const cfg={banner:'LAPORAN SC TEKNIK',hsc:'SC TEKNIK',hp1:'JUMLAH',hp2:'PROYEK',hr1:'REALISASI',cw:[38,196,160,62,114],nb:(nbLines.length||upd)?{lines:nbLines,upd}:null};
   const base=M.single?'Laporan_SC_Teknik_'+SCW_MON_S[M.m]+M.y:'Laporan_SC_Teknik_'+M.tag;
   rkDownloadAll([{cv:rkPage(tables,cfg),name:M.single?base+'_W'+M.sel.map(w=>w.n).join('-')+'.png':base+'.png'}]);
+}
+
+
+/* Gambar tambahan: satu tabel per BULAN (kolom "Per bulan"). Dibagi 4 bulan per gambar + satu gambar TOTAL */
+async function downloadScwImageMonthly(){
+  const M=SCW_MODEL;
+  if(!M||M.err||!M.rows.length){toast('Tidak ada data untuk diunduh','err');return;}
+  if(M.single||M.gran!=='m'||M.sel.length<2){toast('Pilih kolom "Per bulan" dengan periode lebih dari satu bulan','err');return;}
+  try{ if(document.fonts&&document.fonts.ready) await document.fonts.ready; }catch(e){}
+  const nbLines=($('scw-nb').value||'').split('\n').map(x=>x.replace(/\s+$/,'')).filter(x=>x.trim());
+  const upd=($('scw-upd').value||'').trim();
+  const cfg={banner:'LAPORAN SC TEKNIK',hsc:'SC TEKNIK',hp1:'JUMLAH',hp2:'PROYEK',hr1:'REALISASI',cw:[38,196,160,62,114],nb:(nbLines.length||upd)?{lines:nbLines,upd}:null};
+  const fin=t=>{
+    t.items=M.rows.map(o=>Object.assign({sc:o.sc,area:o.area},t.get(o))).sort((a,b)=>b.r-a.r||b.p-a.p||a.sc.localeCompare(b.sc));
+    t.totP=t.items.reduce((a,x)=>a+x.p,0); t.totR=t.items.reduce((a,x)=>a+x.r,0); return t;
+  };
+  const mon=M.sel.map(w=>{
+    const d=new Date(w.from*864e5), mo=d.getUTCMonth(), yr=d.getUTCFullYear(), last=new Date(Date.UTC(yr,mo+1,0)).getUTCDate();
+    return fin({kind:'wk',title:SCW_MONTHS[mo].toUpperCase()+' '+yr,date:'1-'+last+' '+SCW_MON_S[mo].toUpperCase()+' '+yr,get:o=>({p:(o.wk[w.n]||{}).proyek||0,r:(o.wk[w.n]||{}).real||0})});
+  });
+  const lastW=M.sel[M.sel.length-1];
+  const tot=fin({kind:'cum',title:'TOTAL '+M.range.toUpperCase(),date:M.range.replace(/'/g,''),get:o=>({p:(o.wk[lastW.n]||{}).proyek||0,r:o.total})});
+  const PER=4, pages=[];
+  for(let i=0;i<mon.length;i+=PER){
+    const grp=mon.slice(i,i+PER);
+    pages.push({cv:rkPage(grp,cfg),name:'Laporan_SC_Teknik_PerBulan_'+M.tag+'_'+(pages.length+1)+'.png'});
+  }
+  pages.push({cv:rkPage([tot],cfg),name:'Laporan_SC_Teknik_PerBulan_'+M.tag+'_TOTAL.png'});
+  await rkDownloadAll(pages);
 }
 
 /* ══════════ TARGET BULANAN ══════════
