@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#070e1a">
-<script>try{var t=localStorage.getItem("theme");if(t==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
+<script>try{var t=localStorage.getItem("theme3")||"sticker",d=document.documentElement;if(t==="light"||t==="sticker")d.setAttribute("data-theme","light");if(t==="sticker")d.setAttribute("data-sticker","1")}catch(e){document.documentElement.setAttribute("data-theme","light");document.documentElement.setAttribute("data-sticker","1")}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -527,7 +527,7 @@ td.t-dok{max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:11px;c
 @media(max-width:900px){.mg-grid{grid-template-columns:1fr}.mg-kv{font-size:20px}}
 @media print{
   @page{size:A4 landscape;margin:10mm}
-  #topbar,#sidebar,.sidebar,.bnav,#tgt-toasts,.mg-ctl,.theme-btn,#tipbox,#loader{display:none!important}
+  #topbar,#tick,#sidebar,.sidebar,.bnav,#tgt-toasts,.mg-ctl,.theme-btn,#tipbox,#loader{display:none!important}
   html,body{background:#fff!important;color:#000!important}
   #main{margin:0!important;padding:0!important}
   .page{display:none!important}.page.active{display:block!important}
@@ -948,6 +948,101 @@ td.t-dok{max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:11px;c
 .cc-selisih-neg{color:var(--red);font-family:var(--mono);font-size:11px;font-weight:700}
 .sync-note{background:var(--orange-d);border:1px solid var(--orange);border-radius:8px;padding:9px 13px;font-size:11px;color:var(--orange);margin-bottom:12px;line-height:1.5}
 @media(max-width:768px){.bb-kredit,.bb-saldo{display:none}.bb-tgl{min-width:72px}}
+
+/* ══ TEMA STICKER (pastel kertas + garis hitam 1px, tanpa bayangan/gradien) ══ */
+.mq{position:absolute;left:0;right:0;top:0;height:26px;background:#000;color:#fff;overflow:hidden;z-index:6;display:flex;align-items:center;font-size:11px;font-weight:700;letter-spacing:.032em;text-transform:uppercase}
+.mq-in{display:inline-flex;white-space:nowrap;animation:mqRun 38s linear infinite;will-change:transform}
+.mq-in span{padding:0 18px}.mq-in span::after{content:"✦";margin-left:36px;color:#ffd731}
+@keyframes mqRun{to{transform:translateX(-50%)}}
+#loader{--k-dark:#4da2ff;--k-aqua:#ffd731;--k-mint:#dceeff;--k-ink:#000;background:#4da2ff;color:#000}
+#loader .sp{padding-top:26px}
+#loader .ld-bar{background:rgba(0,0,0,.18);border:1px solid #000;height:8px;border-radius:8px}
+#loader .ld-fill{background:#000;border-radius:8px}
+#loader .ld-msg{color:#000;opacity:.7}.sp-by{color:#000}.sp-tag{color:#000;font-weight:700}
+.sp-tile{border:1px solid #000;box-shadow:none;border-radius:28px;background:#fff}
+.sp-ring{border-color:#000}
+.sp-name{font-weight:800;text-transform:uppercase;line-height:.9}
+#loader .wl,#loader .gt{padding-top:46px;background:#dceeff}
+.stk{position:absolute;border:1px solid #000;pointer-events:none;z-index:1}
+.stk.a{width:54px;height:54px;border-radius:50%;background:#ffd731;top:15%;left:7%;transform:rotate(-14deg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px}
+.stk.b{width:46px;height:46px;border-radius:16px;background:#5c4ade;top:24%;right:8%;transform:rotate(16deg)}
+.stk.c{width:40px;height:40px;border-radius:14px;background:#fb4903;bottom:16%;left:9%;transform:rotate(12deg)}
+.stk.d{width:50px;height:50px;border-radius:20px;background:#55db9c;bottom:11%;right:10%;transform:rotate(-10deg)}
+.stk.e{width:34px;height:34px;border-radius:50%;background:#e9ccff;top:46%;left:4%}
+@media (max-width:520px){.stk.c,.stk.d{display:none}.stk.a{width:40px;height:40px;font-size:16px}.stk.b{width:34px;height:34px}.stk.c{width:30px;height:30px}.stk.d{width:36px;height:36px}.stk.e{display:none}}
+.wl-top{font-weight:800;text-transform:uppercase;letter-spacing:.032em;font-size:14px;background:#fff;border:1px solid #000;border-radius:1600px;padding:6px 14px 6px 6px}
+.wl-top .mini{border:1px solid #000;box-shadow:none}
+.orb::before{background:#fff;border:1px solid #000}
+.orb-spoke{background:#000;height:1px}
+.orb-ic{border:1px solid #000;box-shadow:none}
+.orb-ic svg{stroke:#000}
+.orb-node:nth-of-type(1) .orb-ic{background:#ffd731}.orb-node:nth-of-type(2) .orb-ic{background:#55db9c}.orb-node:nth-of-type(3) .orb-ic{background:#e9ccff}
+.orb-spin>.orb-node:nth-of-type(4) .orb-ic{background:#ffd731}
+.orb-core{background:#fff;border:1px solid #000;box-shadow:none}
+.wl-h{font-size:clamp(30px,8.5vw,46px);font-weight:800;text-transform:uppercase;line-height:.92;letter-spacing:-.01em;max-width:440px}
+.wl-p{color:#000;font-weight:500;font-size:14px}
+.wl-btn{border-radius:1600px;font-weight:700;letter-spacing:.03em;border:1px solid #000;box-shadow:none}
+.wl-btn.pri{background:#000;color:#fff;box-shadow:none;border:1px solid #000}
+.wl-btn.sec{background:#fff;color:#000;border:1px solid #000}
+.wl-ins{background:#fff;border:1px solid #000;border-radius:20px}
+.wl-ins .ic{background:#ffd731;border:1px solid #000}.wl-ins span{color:#333}
+.wl-ins button.go{background:#000;color:#fff;border-radius:1600px}
+.wl-skip{color:#000;opacity:.65}
+.gt h1{font-size:34px;font-weight:800;text-transform:uppercase;line-height:.95}.gt p.s{color:#000;font-weight:500}
+.gt-logo{border:1px solid #000;box-shadow:none;border-radius:24px}
+.gt-card{background:#fff;border:1px solid #000;border-radius:28px;padding:26px 22px;position:relative;z-index:2}
+.gt label{color:#000}.gt input[type=email],.gt input[type=password]{border:1px solid #000;border-radius:1600px;height:46px;padding:0 20px}
+.gt input:focus{border-color:#000;box-shadow:0 0 0 3px #ffd731}
+.gt .rm{color:#000}.gt .hint{color:#000;opacity:.65}
+.gt .err{background:#ffd4c4;border:1px solid #000;color:#000;border-radius:14px}
+@media (max-height:760px){#loader .wl,#loader .gt{padding-top:40px}.wl-h{font-size:clamp(24px,7vw,34px);margin:4px 0}.gt-card{padding:18px 18px}}
+@media (max-height:600px){.wl-h{font-size:22px}}
+
+/* — dashboard — */
+#tick{display:none}
+:root[data-sticker]{--bg:#dceeff;--surf:#fff;--surf2:#f3f8ff;--surf3:#e6f0fc;--surf4:#d3e2f4;--border:#c2cfe0;--border2:#dde6f1;--r:14px;--r2:20px;--tk:26px}
+:root[data-sticker] body{background:#dceeff}
+:root[data-sticker] #tick{display:flex;position:fixed;top:0;left:0;right:0;height:26px;z-index:210;background:#000;color:#fff;align-items:center;overflow:hidden;font-size:10.5px;font-weight:700;letter-spacing:.032em;text-transform:uppercase}
+:root[data-sticker] #tick .mq-in{animation-duration:46s}
+:root[data-sticker] #topbar{top:26px;background:#fff;backdrop-filter:none;border-bottom:1px solid #000}
+:root[data-sticker] #sidebar{top:78px;background:#fff;border-right:1px solid #000;padding:10px 8px}
+:root[data-sticker] #main{margin-top:78px;min-height:calc(100vh - 78px)}
+:root[data-sticker] .s-item{border-left:none;border-radius:1600px;margin:1px 0;padding:8px 12px;border:1px solid transparent}
+:root[data-sticker] .s-item:hover{background:#ffd731;color:#000;border-color:#000}
+:root[data-sticker] .s-item.active{background:#000;color:#fff;border-color:#000}
+:root[data-sticker] .s-item.active .s-badge{background:#fff;color:#000}
+:root[data-sticker] .s-sec{color:#000;opacity:.55}
+:root[data-sticker] .s-div{background:#000;opacity:.12}
+:root[data-sticker] .sc,:root[data-sticker] .fk,:root[data-sticker] .mg-k,:root[data-sticker] .tbl-wrap,:root[data-sticker] .filter-bar,:root[data-sticker] .modal,:root[data-sticker] .um-box,:root[data-sticker] .u-menu,:root[data-sticker] .mgt-wrap{border:1px solid #000;box-shadow:none!important;border-radius:var(--r2)}
+:root[data-sticker] .modal,:root[data-sticker] .um-box{border-radius:26px}
+:root[data-sticker] .sc::after{display:none}
+:root[data-sticker] .sc:hover{border-color:#000;transform:translateY(-2px)}
+:root[data-sticker] .sc.c-blue{background:#cfe5ff}:root[data-sticker] .sc.c-green{background:#c9f3df}:root[data-sticker] .sc.c-amber{background:#fff0a8}:root[data-sticker] .sc.c-red{background:#ffd4c4}
+:root[data-sticker] .sc.c-purple{background:#e9ccff}:root[data-sticker] .sc.c-cyan{background:#cdf3f6}:root[data-sticker] .sc.c-pink{background:#ffd3ea}:root[data-sticker] .sc.c-orange{background:#ffd9bf}
+:root[data-sticker] .sc-label,:root[data-sticker] .sc-sub{color:#000;opacity:.7}
+:root[data-sticker] .mg-k{border-left-width:1px;position:relative}
+:root[data-sticker] .mg-k.good{background:#e3f8ee}:root[data-sticker] .mg-k.warn{background:#fff6c9}:root[data-sticker] .mg-k.bad{background:#ffe3d8}:root[data-sticker] .mg-k.neu{background:#e1eeff}
+:root[data-sticker] thead th{background:#fff;border-bottom:1px solid #000;color:#000}
+:root[data-sticker] tbody tr:hover td{background:#fff8d6}
+:root[data-sticker] [class*="btn"]:not(.s-item):not(.bnav-i),:root[data-sticker] .fb-clear,:root[data-sticker] .fb-export,:root[data-sticker] .top-btn{border-radius:1600px}
+:root[data-sticker] .top-btn{border-color:#000}
+:root[data-sticker] .top-btn.sync{background:#000;color:#fff;border-color:#000}
+:root[data-sticker] .top-btn.sync:hover{background:#ffd731;color:#000}
+:root[data-sticker] .theme-btn,:root[data-sticker] .u-chip>button{background:#fff;border:1px solid #000;border-radius:1600px;color:#000}
+:root[data-sticker] .theme-btn:hover{background:#ffd731}
+:root[data-sticker] .u-av{background:#000}
+:root[data-sticker] .filter-bar input,:root[data-sticker] .filter-bar select{border:1px solid #000;border-radius:1600px;background:#fff;padding-left:12px}
+:root[data-sticker] .fb-clear,:root[data-sticker] .fb-export{border-color:#000;color:#000;background:#fff}
+:root[data-sticker] .fb-export{background:#c9f3df}
+:root[data-sticker] .fb-clear:hover,:root[data-sticker] .fb-export:hover{background:#ffd731;color:#000}
+:root[data-sticker] .bnav{background:#fff;border-top:1px solid #000;backdrop-filter:none}
+:root[data-sticker] .sec-title{font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+
+:root[data-sticker] #main select,:root[data-sticker] #main input[type=text],:root[data-sticker] #main input[type=search],:root[data-sticker] #main input[type=date],:root[data-sticker] #main input:not([type]){border:1px solid #000;border-radius:1600px;background:#fff;color:#000}
+:root[data-sticker] .msel-b{border:1px solid #000;border-radius:1600px;background:#fff}:root[data-sticker] .msel-p{border:1px solid #000;border-radius:16px;box-shadow:none}
+@media(max-width:768px){:root[data-sticker] #main{margin-left:0}}
+@media print{#tick,.mq{display:none!important}}
+@media (prefers-reduced-motion:reduce){.mq-in{animation:none!important}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
@@ -955,6 +1050,7 @@ td.t-dok{max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:11px;c
 
 <!-- LOADER -->
 <div id="loader">
+  <div class="mq" aria-hidden="true"><div class="mq-in"><span>PT Sandana · Project Controller · Proyek lebih terkontrol</span><span>PT Sandana · Project Controller · Proyek lebih terkontrol</span><span>PT Sandana · Project Controller · Proyek lebih terkontrol</span><span>PT Sandana · Project Controller · Proyek lebih terkontrol</span><span>PT Sandana · Project Controller · Proyek lebih terkontrol</span><span>PT Sandana · Project Controller · Proyek lebih terkontrol</span></div></div>
   <section class="sp" aria-label="Memuat">
     <div class="sp-mid">
       <div class="sp-ringw"><span class="sp-ring"></span><span class="sp-ring r2"></span><div class="sp-tile"><img id="sp-logo" alt="Sandana"></div></div>
@@ -968,6 +1064,7 @@ td.t-dok{max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:11px;c
     </div>
   </section>
   <section class="wl" aria-label="Selamat datang">
+    <i class="stk a">%</i><i class="stk b"></i><i class="stk c"></i><i class="stk d"></i><i class="stk e"></i>
     <div class="wl-top"><span class="mini"><img id="wl-mini" alt=""></span>Project Controller</div>
     <div class="orb" aria-hidden="true">
       <div class="orb-spin">
@@ -986,6 +1083,7 @@ td.t-dok{max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:11px;c
     <button type="button" class="wl-skip" onclick="wlSkipForever()">Jangan tampilkan layar ini lagi</button>
   </section>
   <section class="gt" aria-label="Masuk">
+    <i class="stk a">%</i><i class="stk b"></i><i class="stk c"></i><i class="stk d"></i><i class="stk e"></i>
     <div class="gt-card">
       <div class="gt-logo"><img id="gt-logo" alt=""></div>
       <h1>Masuk</h1>
@@ -1002,6 +1100,7 @@ td.t-dok{max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:11px;c
   </section>
 </div>
 
+<div id="tick" aria-hidden="true"><div class="mq-in"><span>PT Sandana · Project Controller · <b class="tk-s">Data Google Sheets</b></span><span>PT Sandana · Project Controller · <b class="tk-s">Data Google Sheets</b></span><span>PT Sandana · Project Controller · <b class="tk-s">Data Google Sheets</b></span><span>PT Sandana · Project Controller · <b class="tk-s">Data Google Sheets</b></span><span>PT Sandana · Project Controller · <b class="tk-s">Data Google Sheets</b></span><span>PT Sandana · Project Controller · <b class="tk-s">Data Google Sheets</b></span></div></div>
 <!-- TOPBAR -->
 <nav id="topbar">
   <div class="brand">
@@ -1020,7 +1119,7 @@ td.t-dok{max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:11px;c
     </button>
     <div class="u-chip" id="u-chip" style="display:none"><button type="button" onclick="userMenuToggle(event)" aria-label="Akun"><span class="u-av" id="u-av">?</span><span id="u-name" class="hide-sm"></span></button>
       <div class="u-menu" id="u-menu"><div class="who"><b id="u-n2"></b><span id="u-e2"></span><br><span class="u-role" id="u-r2"></span></div>
-        <button type="button" onclick="userPinOpen()">🔑 Ganti PIN</button><button type="button" id="u-adm" style="display:none" onclick="goPage('users');userMenuToggle()">👥 Manajemen User</button><button type="button" onclick="authLogout()">⎋ Keluar</button></div></div>
+        <button type="button" id="u-theme" onclick="toggleTheme()">🎨 Tema</button><button type="button" onclick="userPinOpen()">🔑 Ganti PIN</button><button type="button" id="u-adm" style="display:none" onclick="goPage('users');userMenuToggle()">👥 Manajemen User</button><button type="button" onclick="authLogout()">⎋ Keluar</button></div></div>
     <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Ganti tema terang / gelap">🌓</button>
     <div class="dot" id="conn-dot"></div>
     <span id="last-sync">—</span>
@@ -6920,12 +7019,19 @@ apply();
 })();
 </script>
 <script>
-function toggleTheme(){const r=document.documentElement;const light=r.getAttribute('data-theme')!=='light';
-  if(light)r.setAttribute('data-theme','light');else r.removeAttribute('data-theme');
-  try{localStorage.setItem('theme',light?'light':'dark');}catch(e){}
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=light?'#f3f5f9':'#070e1a';
-  try{if(typeof goPage==='function'&&window.CURRENT_PAGE&&typeof buildAll==='function'){}}catch(e){}
+function themeNow(){const r=document.documentElement;return r.hasAttribute('data-sticker')?'sticker':(r.getAttribute('data-theme')==='light'?'light':'dark');}
+function setTheme(t){const r=document.documentElement;r.removeAttribute('data-sticker');
+  if(t==='dark')r.removeAttribute('data-theme');else r.setAttribute('data-theme','light');
+  if(t==='sticker')r.setAttribute('data-sticker','1');
+  try{localStorage.setItem('theme3',t);}catch(e){}
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#070e1a':(t==='sticker'?'#dceeff':'#f3f5f9');
+  const b=document.getElementById('theme-btn');if(b){b.textContent=t==='sticker'?'🎨':(t==='light'?'☀️':'🌙');b.title='Tema: '+({sticker:'Sticker',light:'Terang',dark:'Gelap'})[t]+' (klik untuk ganti)';}
+  const u=document.getElementById('u-theme');if(u)u.textContent='🎨 Tema: '+({sticker:'Sticker',light:'Terang',dark:'Gelap'})[t];
+  try{window.dispatchEvent(new Event('resize'));}catch(e){}
 }
+function toggleTheme(){const o=['sticker','light','dark'];setTheme(o[(o.indexOf(themeNow())+1)%3]);}
+(function(){const ini=()=>{try{setTheme(themeNow());const ls=document.getElementById('last-sync');if(ls&&window.MutationObserver){const up=()=>{const t=ls.textContent||'';document.querySelectorAll('#tick .tk-s').forEach(e=>e.textContent=t&&t!=='—'?'Data '+t:'Data Google Sheets');};up();new MutationObserver(up).observe(ls,{childList:true,characterData:true,subtree:true});}}catch(e){}};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ini);else ini();})();
 </script>
 <script>
 /* ── RINGKASAN MANAJEMEN ── */
