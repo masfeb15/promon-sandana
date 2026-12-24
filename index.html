@@ -1023,7 +1023,18 @@ thead th{background:var(--surf2)}
 .cp-al div{min-width:0}.cp-al b{display:block;font-size:13px}.cp-al span{display:block;font-size:11.5px;color:var(--text3);margin-top:2px}.cp-al em{font-style:normal;font-size:11px;color:var(--text4);white-space:nowrap}
 .cp-compw{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.cp-donut{width:128px;height:128px;flex:none}
 .cp-cl{flex:1;min-width:140px}.cp-cl div{display:flex;align-items:center;gap:7px;font-size:12.5px;padding:3px 0}.cp-cl i{width:9px;height:9px;border-radius:2px;flex:none}.cp-cl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cp-cl b{font-family:var(--mono)}
-@media(max-width:1100px){.cp-grid3{grid-template-columns:1fr}.cp-grid2{grid-template-columns:1fr}#page-dash .cp-hero{grid-template-columns:1fr}}
+@media(max-width:1100px){.cp-grid3,.cp-grid2,#page-dash .cp-hero{grid-template-columns:minmax(0,1fr)}}
+.cp-col{min-width:0}.cp-h{min-width:0}
+
+/* ══ TOMBOL SCROLL ATAS/BAWAH ══ */
+#scrl{position:fixed;right:14px;bottom:18px;z-index:140;display:flex;flex-direction:column;gap:6px;opacity:0;pointer-events:none;transition:opacity .25s}
+#scrl.show{opacity:.42;pointer-events:auto}#scrl.show:hover,#scrl.show.act{opacity:1}
+#scrl button{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--surf);color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#scrl button:hover{border-color:var(--cyan,#22d3ee);color:var(--cyan,#22d3ee)}
+#scrl button[hidden]{display:none}
+#scrl svg{width:16px;height:16px}
+@media(max-width:768px){#scrl{bottom:calc(74px + env(safe-area-inset-bottom));right:10px}#scrl button{width:32px;height:32px}}
+@media print{#scrl{display:none!important}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
@@ -2196,6 +2207,7 @@ thead th{background:var(--surf2)}
 </div>
 
 <div class="um-ov" id="um-ov"><div class="um-box" id="um-box"></div></div>
+<div id="scrl" aria-label="Gulir halaman"><button id="scrl-up" type="button" title="Ke atas" aria-label="Gulir ke atas" onclick="scrlTo(0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><button id="scrl-dn" type="button" title="Ke bawah" aria-label="Gulir ke bawah" onclick="scrlTo(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>
 <div id="toast"></div>
 
 <script>
@@ -5962,6 +5974,32 @@ function buildCockpit(){
   $('cp-body').innerHTML=hero+`<div class="cp-grid2">${scurve}${flow}</div><div class="cp-grid3"><div class="cp-col">${tbl}${arCard}${rkCard}</div><div class="cp-col">${kin}${alert}${comp}${hCard}</div></div>`;
 }
 function cpRefresh(){ try{ if($('page-dash')&&$('page-dash').classList.contains('active')) buildCockpit(); }catch(e){console.error(e);} }
+
+
+/* ══ tombol scroll: muncul hanya di halaman panjang, pudar saat tidak dipakai ══ */
+(function(){
+  let t=0,idle=0;
+  const el=()=>document.getElementById('scrl');
+  function upd(){
+    t=0; const e=el(); if(!e) return;
+    const de=document.documentElement, max=Math.max(0,de.scrollHeight-window.innerHeight), y=window.scrollY||de.scrollTop;
+    const long=max>Math.max(500,window.innerHeight*0.6);
+    e.classList.toggle('show',long);
+    document.getElementById('scrl-up').hidden=!(y>240);
+    document.getElementById('scrl-dn').hidden=!(y<max-240);
+  }
+  const req=()=>{if(!t)t=requestAnimationFrame(upd);};
+  window.scrollTo_=0;
+  window.scrlTo=function(dir){
+    const de=document.documentElement, max=de.scrollHeight-window.innerHeight;
+    const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top:dir?max:0,behavior:rm?'auto':'smooth'});
+  };
+  window.addEventListener('scroll',()=>{const e=el(); if(e){e.classList.add('act'); clearTimeout(idle); idle=setTimeout(()=>e.classList.remove('act'),1200);} req();},{passive:true});
+  window.addEventListener('resize',req);
+  const init=()=>{upd(); try{ if(window.ResizeObserver){ new ResizeObserver(req).observe(document.body); } }catch(e){} setInterval(upd,1500); };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
 
 /* ══════════ TARGET BULANAN ══════════
    Sumber target : sheet "projects" (spreadsheet target) — ESTIMASI %, TARGET NOTA, DATE diisi manual tiap bulan.
