@@ -5228,6 +5228,7 @@ function scwBuildModel(){
     o.area=o.fixedArea||scwJoinAreas(Object.entries(a).sort((x,y2)=>y2[1]-x[1]).slice(0,2).map(e=>e[0]));
     o.entries.sort((a,b)=>a.t-b.t);
   });
+  M.scPeriod=Object.values(S).filter(o=>sel.some(w=>(o.wk[w.n]||{}).proyek>0)||o.total!==0||o.cumul!==0).map(o=>o.sc).sort();   /* SC yang punya proyek/realisasi di periode terpilih → isi dropdown SC Teknik */
   if(scSel.size) rows=rows.filter(o=>scSel.has(o.sc));
   rows.sort((a,b)=>b.total-a.total||b.cumul-a.cumul||a.sc.localeCompare(b.sc));
   M.rows=rows;
@@ -5251,17 +5252,26 @@ function scwFillOpts(){
     J.add(scwJenisOf(r));
   });
   S.delete('BATAL');
-  const L={'scw-wil':[...W].sort(),'scw-area':[...A].sort(),'scw-sc':[...sc].sort(),'scw-kor':[...K].sort(),'scw-jenis':[...J].sort(),'scw-stat':[...S].sort()};
+  const L={'scw-wil':[...W].sort(),'scw-area':[...A].sort(),'scw-kor':[...K].sort(),'scw-jenis':[...J].sort(),'scw-stat':[...S].sort()};
   const sig=Object.values(L).map(a=>a.join('|')).join('#'); if(sig===SCW_OPT_SIG) return; SCW_OPT_SIG=sig;
   Object.keys(L).forEach(id=>msFill(id,L[id]));
 }
 
+let SCW_SC_SIG=null;
+function scwFillSc(M){
+  if(!M||!M.scPeriod) return false;
+  const sig=M.scPeriod.join('|'); if(sig===SCW_SC_SIG) return false; SCW_SC_SIG=sig;
+  const before=msGet('scw-sc').size; msFill('scw-sc',M.scPeriod);
+  return msGet('scw-sc').size!==before;
+}
 function buildScWeek(){
   if(!ALL.length) return;
   initScWeek();
   try{buildScLine();}catch(e){console.error(e);}
   scwFillOpts(); scwSyncGran();
-  const M=SCW_MODEL=scwBuildModel(), sel=M.sel;
+  let M=SCW_MODEL=scwBuildModel();
+  if(scwFillSc(M)) M=SCW_MODEL=scwBuildModel();   /* pilihan SC yang tidak ada di periode ini otomatis dilepas */
+  const sel=M.sel;
   const wEl=$('scw-warn'); if(M.warn){wEl.textContent='⚠️ '+M.warn;wEl.hidden=false;}else wEl.hidden=true;
   $('scw-sub').textContent=M.err?M.err:((M.single?SCW_MONTHS[M.m]+' '+M.y+' · ':'')+(sel.length?scwPeriodText(M):'pilih minimal 1 minggu'));
   if(M.err){$('scw-kpi').innerHTML=''; $('scw-scroll').innerHTML='<div class="scw-empty">'+scwEsc(M.err)+'</div>'; $('scw-note').textContent=''; return;}
