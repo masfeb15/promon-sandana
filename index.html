@@ -737,15 +737,15 @@ td.t-dok{max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:11px;c
   #scw-pdf-overlay table{width:100%;border-collapse:collapse;font-size:10px}
   #scw-pdf-overlay thead{display:table-header-group}
   #scw-pdf-overlay th{background:#1b5a8a;color:#fff;font-weight:800;font-size:9.5px;padding:3px 6px;border:1px solid #fff;text-align:center;line-height:1.2}
-  #scw-pdf-overlay td{padding:2px 6px;border:1px solid #fff;font-size:10px;white-space:nowrap;color:#000!important;font-family:Calibri,Arial,sans-serif!important}#scw-pdf-overlay th{position:static!important;text-transform:none!important;letter-spacing:0!important;border-bottom:1px solid #fff!important;color:#fff!important}#scw-pdf-overlay th::after,#scw-pdf-overlay th::before{display:none!important}#scw-pdf-overlay th,#scw-pdf-overlay th *{text-decoration:none!important;border-bottom-style:solid!important}
+  #scw-pdf-overlay td{padding:0 6px;height:var(--rh,6mm);line-height:1;border:1px solid #fff;font-size:10px;white-space:nowrap;color:#000!important;font-family:Calibri,Arial,sans-serif!important}#scw-pdf-overlay th{position:static!important;text-transform:none!important;letter-spacing:0!important;border-bottom:1px solid #fff!important;color:#fff!important}#scw-pdf-overlay th::after,#scw-pdf-overlay th::before{display:none!important}#scw-pdf-overlay th,#scw-pdf-overlay th *{text-decoration:none!important;border-bottom-style:solid!important}
   #scw-pdf-overlay tr{break-inside:avoid;page-break-inside:avoid}
   #scw-pdf-overlay tbody tr:nth-child(odd) td{background:#cbe8f8}#scw-pdf-overlay tbody tr:nth-child(even) td{background:#aed6ef}
-  #scw-pdf-overlay td.c{text-align:center}#scw-pdf-overlay td.r{text-align:right}
+  #scw-pdf-overlay td{font-size:var(--fs,10px)!important}#scw-pdf-overlay td.c{text-align:center}#scw-pdf-overlay td.r{text-align:right}
   #scw-pdf-overlay td.z{background:#ffc7ce!important;color:#c00000!important}
   #scw-pdf-overlay tr.tt td{background:#ffff00!important;color:#000!important;font-weight:800;text-align:center}#scw-pdf-overlay tr.tt td.r{text-align:right}
-  #scw-pdf-overlay .sp-nb{margin-top:12px;border:2.5px solid #000;width:72%;padding:8px 14px;font-size:11px;font-weight:800;break-inside:avoid;page-break-inside:avoid}
-  #scw-pdf-overlay .sp-nb u{display:block;margin-bottom:5px}#scw-pdf-overlay .sp-nb div{margin:2px 0;white-space:pre-wrap}
-  #scw-pdf-overlay .sp-up{display:inline-block;background:#ffff00;padding:3px 14px;margin:2px 0 0 auto;float:right}
+  #scw-pdf-overlay .sp-nb{margin-top:10px;border:2.5px solid #000;width:75%;padding:7px 14px;font-size:11px;font-weight:800;break-inside:avoid;page-break-inside:avoid;display:flex;justify-content:space-between;align-items:flex-end;gap:14px}
+  #scw-pdf-overlay .sp-nb u{display:block;margin-bottom:4px}#scw-pdf-overlay .sp-nb div{margin:2px 0;white-space:pre-wrap}
+  #scw-pdf-overlay .sp-up{flex:none;background:#ffff00;padding:3px 14px;white-space:nowrap}
 }
 @media print{
   body.print-scl > *{display:none!important}
@@ -5509,7 +5509,9 @@ function scwPDF(){
   <table><thead><tr><th style="width:7%">NO</th><th>SC TEKNIK</th><th>WILAYAH</th><th style="width:12%">JUMLAH<br>PROYEK</th><th style="width:22%">REALISASI<br>${scwEsc(per)}</th></tr></thead><tbody>${
    rows.map((o,i)=>`<tr><td class="c">${i+1}</td><td>${scwEsc(o.sc)}</td><td>${scwEsc(o.area||'')}</td><td class="c${pj(o)?'':' z'}">${pj(o)}</td><td class="r">${nf(o.total)}</td></tr>`).join('')
   }<tr class="tt"><td></td><td>${rows.length}</td><td></td><td>${tp}</td><td class="r">${nf(tr)}</td></tr></tbody></table>
-  ${(nb||upd)?`<div class="sp-nb">${nb?'<u>NB :</u>'+nb.split('\n').map(l=>'<div>'+scwEsc(l)+'</div>').join(''):''}${upd?'<span class="sp-up">'+scwEsc(upd)+'</span>':''}</div>`:''}`;
+  ${(nb||upd)?`<div class="sp-nb"><div>${nb?'<u>NB :</u>'+nb.split('\n').map(l=>'<div>'+scwEsc(l)+'</div>').join(''):''}</div>${upd?'<span class="sp-up">'+scwEsc(upd)+'</span>':''}</div>`:''}`;
+  const nbL=nb?nb.split('\n').length:0, avail=285-(12+7+10+8)-(nb||upd?(10+6+nbL*5.2):0)-4, rh=Math.max(2.6,Math.min(6.5,avail/(rows.length+1)));
+  ov.style.setProperty('--rh',rh.toFixed(2)+'mm'); ov.style.setProperty('--fs',Math.max(6.5,Math.min(11,rh*2.45))+'px');
   let ps=$('scw-page-style'); if(!ps){ps=document.createElement('style');ps.id='scw-page-style';document.head.appendChild(ps);}
   ps.textContent='@media print{@page{size:A4 portrait;margin:8mm}}';
   const clean=()=>{document.body.classList.remove('print-scw'); ov.style.display='none'; window.removeEventListener('afterprint',clean);};
