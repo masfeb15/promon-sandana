@@ -730,18 +730,22 @@ td.t-dok{max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:11px;c
 .scl-f{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--text3);margin-top:2px}
 @media print{
   body.print-scw > *{display:none!important}
-  body.print-scw #scw-pdf-overlay{display:block!important;position:static;width:100%;margin:0;padding:0;background:#fff;color:#111;font-family:Arial,sans-serif}
-  #scw-pdf-overlay *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  #scw-pdf-overlay .mgp-h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1f3b73;padding-bottom:4px;margin-bottom:6px}
-  #scw-pdf-overlay .mgp-t{font-size:14px;font-weight:900;color:#1f3b73}#scw-pdf-overlay .mgp-s{font-size:9px;color:#555;margin-top:2px}#scw-pdf-overlay .mgp-co{font-size:11px;font-weight:800;color:#1f3b73}
-  #scw-pdf-overlay .mgp-n{font-size:7.5px;color:#444;margin-top:6px;line-height:1.4;white-space:pre-line}
-  #scw-pdf-overlay .scw-table{width:100%;border-collapse:collapse;font-size:8px;color:#111}
-  #scw-pdf-overlay .scw-table th{position:static!important;background:#e8edf7!important;color:#1f2937!important;border:1px solid #999;padding:2px 4px;font-size:7.5px;text-transform:none;letter-spacing:0}
-  #scw-pdf-overlay .scw-table td{position:static!important;background:#fff!important;color:#111!important;border:1px solid #bbb;padding:2px 4px;white-space:nowrap;font-size:8px}
-  #scw-pdf-overlay .scw-table td.r,#scw-pdf-overlay .scw-table th.r{text-align:right}
-  #scw-pdf-overlay .scw-table tr.tot td{background:#dbe6fb!important;font-weight:800}
-  #scw-pdf-overlay .scw-table thead{display:table-header-group}
-  #scw-pdf-overlay .scw-table tr{break-inside:avoid;page-break-inside:avoid}
+  body.print-scw #scw-pdf-overlay{display:block!important;position:static;width:100%;margin:0;padding:0;background:#fff;color:#000;font-family:Calibri,Arial,sans-serif}
+  #scw-pdf-overlay *{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}
+  #scw-pdf-overlay .sp-t{background:#9fdcf7;text-align:center;font-weight:800;font-size:15px;padding:6px 0;margin-bottom:8px}
+  #scw-pdf-overlay .sp-p{background:#92e28c;text-align:center;font-weight:800;font-size:11px;padding:3px 0}
+  #scw-pdf-overlay table{width:100%;border-collapse:collapse;font-size:10px}
+  #scw-pdf-overlay thead{display:table-header-group}
+  #scw-pdf-overlay th{background:#1b5a8a;color:#fff;font-weight:800;font-size:9.5px;padding:3px 6px;border:1px solid #fff;text-align:center;line-height:1.2}
+  #scw-pdf-overlay td{padding:2px 6px;border:1px solid #fff;font-size:10px;white-space:nowrap;color:#000!important;font-family:Calibri,Arial,sans-serif!important}#scw-pdf-overlay th{position:static!important;text-transform:none!important;letter-spacing:0!important;border-bottom:1px solid #fff!important;color:#fff!important}#scw-pdf-overlay th::after,#scw-pdf-overlay th::before{display:none!important}#scw-pdf-overlay th,#scw-pdf-overlay th *{text-decoration:none!important;border-bottom-style:solid!important}
+  #scw-pdf-overlay tr{break-inside:avoid;page-break-inside:avoid}
+  #scw-pdf-overlay tbody tr:nth-child(odd) td{background:#cbe8f8}#scw-pdf-overlay tbody tr:nth-child(even) td{background:#aed6ef}
+  #scw-pdf-overlay td.c{text-align:center}#scw-pdf-overlay td.r{text-align:right}
+  #scw-pdf-overlay td.z{background:#ffc7ce!important;color:#c00000!important}
+  #scw-pdf-overlay tr.tt td{background:#ffff00!important;color:#000!important;font-weight:800;text-align:center}#scw-pdf-overlay tr.tt td.r{text-align:right}
+  #scw-pdf-overlay .sp-nb{margin-top:12px;border:2.5px solid #000;width:72%;padding:8px 14px;font-size:11px;font-weight:800;break-inside:avoid;page-break-inside:avoid}
+  #scw-pdf-overlay .sp-nb u{display:block;margin-bottom:5px}#scw-pdf-overlay .sp-nb div{margin:2px 0;white-space:pre-wrap}
+  #scw-pdf-overlay .sp-up{display:inline-block;background:#ffff00;padding:3px 14px;margin:2px 0 0 auto;float:right}
 }
 @media print{
   body.print-scl > *{display:none!important}
@@ -1589,7 +1593,7 @@ thead th{background:var(--surf2)}
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         Unduh Gambar per Bulan
       </button>
-      <button type="button" class="scw-dl" onclick="scwPDF()" title="Cetak tabel yang tampil ke PDF (A4 landscape)">
+      <button type="button" class="scw-dl" onclick="scwPDF()" title="Laporan SC Teknik total periode (1 tabel: SC, wilayah, jumlah proyek, realisasi) — A4">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="14 3 14 9 20 9"/></svg>
         Unduh PDF
       </button>
@@ -5492,14 +5496,22 @@ function buildScLine(){
   $('scl-grid').innerHTML=M.rows.length?M.rows.map((o,i)=>sclCardHTML(o,i,M,P,ymax,cum)).join(''):'<div class="scw-empty">Tidak ada SC untuk filter ini.</div>';
 }
 function scwPDF(){
-  const M=SCW_MODEL, tb=document.querySelector('#scw-scroll table.scw-table');
-  if(!M||M.err||!tb){toast('Tidak ada data untuk dicetak','info');return;}
+  const M=SCW_MODEL;
+  if(!M||M.err||!M.sel||!M.sel.length||!M.rows.length){toast('Tidak ada data untuk dicetak','info');return;}
   let ov=$('scw-pdf-overlay'); if(!ov){ov=document.createElement('div');ov.id='scw-pdf-overlay';ov.style.display='none';document.body.appendChild(ov);}
-  const t=tb.cloneNode(true); t.querySelectorAll('[onclick]').forEach(e=>e.removeAttribute('onclick'));
+  const last=M.sel[M.sel.length-1].n, nf=v=>Math.round(v).toLocaleString('en-US');
+  const rows=M.rows.filter(o=>o.total!==0||((o.wk[last]||{}).proyek||0)>0);
+  const pj=o=>(o.wk[last]||{}).proyek||0;
+  const per=M.range.replace(/\s*[–-]\s*/,' – ');
+  const tp=rows.reduce((a,o)=>a+pj(o),0), tr=rows.reduce((a,o)=>a+o.total,0);
   const nb=($('scw-nb')&&$('scw-nb').value||'').trim(), upd=($('scw-upd')&&$('scw-upd').value||'').trim();
-  ov.innerHTML=`<div class="mgp-h"><div><div class="mgp-t">REALISASI SC TEKNIK${upd?' — '+scwEsc(upd):''}</div><div class="mgp-s">${scwEsc(scwPeriodText(M))} · Dicetak ${new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'})}</div></div><div class="mgp-co">PT SANDANA</div></div>${t.outerHTML}${nb?'<div class="mgp-n"><b>NB:</b>\n'+scwEsc(nb)+'</div>':''}<div class="mgp-n">Realisasi = kenaikan % progress × nilai kontrak menurut log progress, dijumlahkan per SC Teknik.</div>`;
+  ov.innerHTML=`<div class="sp-t">LAPORAN SC TEKNIK</div><div class="sp-p">TOTAL ${scwEsc(per.toUpperCase())}</div>
+  <table><thead><tr><th style="width:7%">NO</th><th>SC TEKNIK</th><th>WILAYAH</th><th style="width:12%">JUMLAH<br>PROYEK</th><th style="width:22%">REALISASI<br>${scwEsc(per)}</th></tr></thead><tbody>${
+   rows.map((o,i)=>`<tr><td class="c">${i+1}</td><td>${scwEsc(o.sc)}</td><td>${scwEsc(o.area||'')}</td><td class="c${pj(o)?'':' z'}">${pj(o)}</td><td class="r">${nf(o.total)}</td></tr>`).join('')
+  }<tr class="tt"><td></td><td>${rows.length}</td><td></td><td>${tp}</td><td class="r">${nf(tr)}</td></tr></tbody></table>
+  ${(nb||upd)?`<div class="sp-nb">${nb?'<u>NB :</u>'+nb.split('\n').map(l=>'<div>'+scwEsc(l)+'</div>').join(''):''}${upd?'<span class="sp-up">'+scwEsc(upd)+'</span>':''}</div>`:''}`;
   let ps=$('scw-page-style'); if(!ps){ps=document.createElement('style');ps.id='scw-page-style';document.head.appendChild(ps);}
-  ps.textContent='@media print{@page{size:A4 landscape;margin:8mm}}';
+  ps.textContent='@media print{@page{size:A4 portrait;margin:8mm}}';
   const clean=()=>{document.body.classList.remove('print-scw'); ov.style.display='none'; window.removeEventListener('afterprint',clean);};
   window.addEventListener('afterprint',clean);
   document.body.classList.add('print-scw'); ov.style.display='block';
