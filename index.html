@@ -1992,9 +1992,9 @@ thead th{background:var(--surf2)}
         <select id="rsc-mode" onchange="buildRspChart()" aria-label="Tampilan"><option value="mon">Per periode</option><option value="cum">Kumulatif</option></select>
         <select id="rsc-group" onchange="buildRspChart()" aria-label="Pengelompokan" title="Gabungkan sales dalam satu grafik"><option value="s">Per sales</option><option value="w">Gabung per wilayah</option><option value="a">Gabung per area</option></select>
         <label class="scw-chk"><input type="checkbox" id="rsc-same" onchange="buildRspChart()"> Skala sama</label>
-        <label class="scw-chk" title="Tambahkan garis putus-putus ungu: nilai/jumlah penawaran (data Grafik Penawaran per Sales) dengan filter yang sama"><input type="checkbox" id="rsc-cmp" onchange="buildRspChart()"> Bandingkan dgn penawaran</label>
+        <label class="scw-chk" title="Tambahkan garis putus-putus biru tua: nilai/jumlah penawaran (data Grafik Penawaran per Sales) dengan filter yang sama"><input type="checkbox" id="rsc-cmp" onchange="buildRspChart()"> Bandingkan dgn penawaran</label>
         <span style="flex:1"></span>
-        <button type="button" class="scw-dl" onclick="rscImg()" title="Unduh grafik sebagai gambar PNG (ringkasan + grafik total + grafik per sales)">🖼 Unduh Gambar</button>
+        <button type="button" class="scw-dl" onclick="rscImg()" title="Unduh grafik sebagai gambar PNG (ringkasan + grafik total)">🖼 Unduh Gambar</button>
         <button type="button" class="scw-dl" onclick="rscPDF()" title="Cetak grafik SPI per sales (tanpa tabel ranking)">🖨 Cetak / PDF Grafik</button>
       </div>
       <div class="scw-warn" id="rsc-warn" role="status" hidden></div>
@@ -5340,8 +5340,8 @@ function buildScWeek(){
 function scwOpenProj(k){ openModal('kode',k); }
 
 /* ══ Grafik garis realisasi per SC (per bulan, periode bebas) + PDF laporan ══ */
-const SCL_WEB={t1:'var(--text)',t2:'var(--text2)',t3:'var(--text3)',grid:'rgba(128,128,128,.28)',ln:'var(--blue)',avg:'var(--amber)',cmp:'var(--purple)'};
-const SCL_PRN={t1:'#111',t2:'#333',t3:'#666',grid:'#d4d4d4',ln:'#1d4ed8',avg:'#d97706',cmp:'#9333ea'};
+const SCL_WEB={t1:'var(--text)',t2:'var(--text2)',t3:'var(--text3)',grid:'rgba(128,128,128,.28)',ln:'var(--blue)',avg:'var(--amber)',ln2:'var(--green)',cmp:'#3b82f6'};
+const SCL_PRN={t1:'#111',t2:'#333',t3:'#666',grid:'#d4d4d4',ln:'#1d4ed8',avg:'#d97706',ln2:'#16a34a',cmp:'#1e3a8a'};
 let SCL_M=null, SCL_SIG='', SCL_SIGW='', SCL_LL=null;
 function sclInit(){
   { let l=null; LOG_PROG.forEach(r=>{const t=scwParseDay(r[LP.TGL]); if(t!=null&&(l==null||t>l)) l=t;}); SCL_LL=l; }
@@ -5410,11 +5410,11 @@ function sclModel(){
 /* garis: vals[] per titik, labels[] sumbu x */
 function sclLine(vals,labels,o){
   const P=o.P, W=o.W, H=o.H, l=o.l!=null?o.l:8, r=8, t=o.t!=null?o.t:18, b=o.b!=null?o.b:18, n=vals.length, pw=W-l-r, ph=H-t-b;
-  const cmp=o.cmp&&o.cmp.length===n?o.cmp:null, mx=Math.max(o.ymax||0,...vals,...(cmp||[]),1)*1.08, X=i=>n===1?l+pw/2:l+pw*i/(n-1), Y=v=>t+ph-Math.max(0,v)/mx*ph; let s='';
+  const cmp=o.cmp&&o.cmp.length===n?o.cmp:null, mx=Math.max(o.ymax||0,...vals,...(cmp||[]),1)*1.08, X=i=>n===1?l+pw/2:l+pw*i/(n-1), Y=v=>t+ph-Math.max(0,v)/mx*ph; let s=''; const LN=cmp?P.ln2:P.ln;
   [0,.5,1].forEach(f=>{const y=t+ph-ph*f; s+=`<line x1="${l}" x2="${W-r}" y1="${y}" y2="${y}" style="stroke:${P.grid};stroke-width:${f===0?1.2:.6}"/>`; if(o.yl) s+=mgTx(l-4,y+3,o.fs||9,mgS(mx*f/1.08),P,{a:'end',c:P.t3});});
   if(o.avg!=null){const y=Y(o.avg); s+=`<line x1="${l}" x2="${W-r}" y1="${y}" y2="${y}" style="stroke:${P.avg};stroke-width:1.2;stroke-dasharray:4 3"/>`;}
   if(n>1){ const pts=vals.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
-    s+=`<polygon points="${X(0).toFixed(1)},${t+ph} ${pts} ${X(n-1).toFixed(1)},${t+ph}" style="fill:${P.ln};opacity:.10"/><polyline points="${pts}" style="fill:none;stroke:${P.ln};stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>`; }
+    s+=`<polygon points="${X(0).toFixed(1)},${t+ph} ${pts} ${X(n-1).toFixed(1)},${t+ph}" style="fill:${LN};opacity:.10"/><polyline points="${pts}" style="fill:none;stroke:${LN};stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>`; }
   if(cmp&&n>1){s+=`<polyline points="${cmp.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" style="fill:none;stroke:${P.cmp};stroke-width:1.8;stroke-dasharray:6 3;stroke-linejoin:round;stroke-linecap:round"/>`+cmp.map((v,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${n>16?1.5:2.2}" style="fill:${P.cmp}"><title>Penawaran ${scwEsc(labels[i])}: ${scwEsc(fmt(v,true))}</title></circle>`).join('');}
   /* label nominal: diprioritaskan dari nilai terbesar; titik yang labelnya akan bertabrakan dengan label lain dilewati (diberi jeda) */
   const fsz=o.fs||9, lw=v=>mgS(v).length*fsz*.58+8, placed=[], show=new Map();
@@ -5422,8 +5422,9 @@ function sclLine(vals,labels,o){
     const w=lw(vals[i]); let x0=X(i)-w/2, x1=X(i)+w/2;
     if(x0<1){x1+=1-x0;x0=1;} if(x1>W-1){x0-=x1-(W-1);x1=W-1;}
     if(placed.every(q=>x1<q[0]||x0>q[1])){placed.push([x0,x1]); show.set(i,(x0+x1)/2);} });
-  vals.forEach((v,i)=>{ s+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${n>16?1.8:2.8}" style="fill:${P.ln};stroke:${o.bg||'transparent'};stroke-width:1.5"><title>${scwEsc(labels[i])}: ${scwEsc(fmt(v,true))}</title></circle>`;
+  vals.forEach((v,i)=>{ s+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${n>16?1.8:2.8}" style="fill:${LN};stroke:${o.bg||'transparent'};stroke-width:1.5"><title>${scwEsc(labels[i])}: ${scwEsc(fmt(v,true))}</title></circle>`;
     if(show.has(i)) s+=mgTx(show.get(i),Y(v)-6,fsz,mgS(v),P,{a:'middle',c:P.t1,b:1}); });
+  if(cmp&&o.cmpL){const pl=[]; cmp.map((v,i)=>i).filter(i=>cmp[i]>0).sort((a,b)=>cmp[b]-cmp[a]||a-b).forEach(i=>{const w=lw(cmp[i]); let x0=X(i)-w/2,x1=X(i)+w/2; if(x0<1){x1+=1-x0;x0=1;} if(x1>W-1){x0-=x1-(W-1);x1=W-1;} if(pl.every(q=>x1<q[0]||x0>q[1])){pl.push([x0,x1]); s+=mgTx((x0+x1)/2,Y(cmp[i])-7,fsz,mgS(cmp[i]),P,{a:'middle',c:P.cmp,b:1});}});}
   const every=Math.max(1,Math.ceil(n/(o.maxLbl||12)));
   labels.forEach((lb,i)=>{ if(i%every===0||(i===n-1&&(n-1)%every>=every/2)) s+=mgTx(X(i),H-4,o.fs||9,lb,P,{a:n===1?'middle':(i===0?'start':i===n-1?'end':'middle'),c:P.t3}); });
   return mgSvg(W,H,s);
@@ -8390,7 +8391,7 @@ function buildRspChart(){
   $('rsc-kpi').innerHTML=c('neu','Total '+(k==='n'?'SPI':'nilai'),scwEsc(F(total)),M.n+' '+M.unit+' · '+M.range)+c('neu','Rata-rata per '+M.unit,scwEsc(F(total/M.n)),'semua sales terpilih')+
     c('good','Sales aktif',String(rows.length),'mengirim SPI di periode')+c('good',U+' tertinggi',scwEsc(M.bins[pk].lbl),scwEsc(F(tv[pk])))+c('warn','Sales tertinggi',top?scwEsc(top.sc):'—',top?scwEsc(F(top.total)):'')+(CM?c('neu','Rasio SPI / penawaran',CM.sum>0?(total/CM.sum*100).toFixed(1)+'%':'—','penawaran '+scwEsc(F(CM.sum))):'');
   $('rsc-over-t').textContent=(cum?kN+' kumulatif':kN+' per '+M.unit)+' — semua sales terpilih';
-  $('rsc-over').innerHTML=sclLine(cum?cumA(tv):tv,M.bins.map(b=>b.lbl),{P,W:900,H:210,l:44,t:22,b:22,yl:true,fs:10,labelAll:M.n<=14,maxLbl:20,avg:cum?null:total/M.n,bg:'var(--surf)',cmp:CM?cv_(CM.tot):null})+(CM?`<div class="mg-lg" style="margin-top:6px"><span><i style="background:var(--blue)"></i>${kN}</span><span><i style="background:var(--purple)"></i>${k==='n'?'Jumlah penawaran':'Nilai penawaran'}</span></div>`:'');
+  $('rsc-over').innerHTML=sclLine(cum?cumA(tv):tv,M.bins.map(b=>b.lbl),{P,W:900,H:210,l:44,t:22,b:22,yl:true,fs:10,labelAll:M.n<=14,maxLbl:20,avg:cum?null:total/M.n,bg:'var(--surf)',cmp:CM?cv_(CM.tot):null,cmpL:true})+(CM?`<div class="mg-lg" style="margin-top:6px"><span><i style="background:var(--green)"></i>${kN}</span><span><i style="background:#3b82f6"></i>${k==='n'?'Jumlah penawaran':'Nilai penawaran'}</span></div>`:'');
   $('rsc-rank-t').textContent='🏆 Ranking sales — '+kN.replace(/^./,c=>c.toLowerCase())+' (maks. 15) per status';
   $('rsc-rank').innerHTML=rows.length?rspHBar(rows.slice(0,15).map(o=>({l:o.sc,seg:k==='n'?o.segN:o.seg,tot:o.total})),F,k):'<div class="scw-empty">Tidak ada data.</div>';
   const ar=Object.values(M.AR).map(a=>{const sg=k==='n'?a.segN:a.seg; return {l:a.l,seg:sg,tot:sg.reduce((x,y)=>x+y,0)};}).filter(a=>a.tot>0).sort((a,b)=>b.tot-a.tot);
@@ -8438,22 +8439,10 @@ function rscImg(){
   const kw=(W-pad*2-(kp.length-1)*10)/kp.length;
   kp.forEach((q,i)=>{const x=pad+i*(kw+10); out+=`<rect x="${x}" y="${y}" width="${kw}" height="64" rx="8" style="fill:#f6f8fc;stroke:#c9d3e6"/>`+T(x+10,y+17,10,q[0].toUpperCase(),{c:'#555',b:1})+T(x+10,y+38,q[1].length>20?13:17,q[1].length>26?q[1].slice(0,25)+'…':q[1],{c:'#111',b:1})+T(x+10,y+55,10,q[2].length>30?q[2].slice(0,29)+'…':q[2],{c:'#666'});}); y+=80;
   out+=T(pad,y+12,13,(cum?kN+' kumulatif':kN+' per '+M.unit)+' — semua sales terpilih',{c:'#1f3b73',b:1});
-  if(CM){const lx=W-pad-330; out+=`<rect x="${lx}" y="${y+3}" width="14" height="4" style="fill:${P.ln}"/>`+T(lx+20,y+10,11,kN,{c:'#333'})+`<line x1="${lx+130}" x2="${lx+146}" y1="${y+5}" y2="${y+5}" style="stroke:${P.cmp};stroke-width:2;stroke-dasharray:5 3"/>`+T(lx+152,y+10,11,k==='n'?'Jumlah penawaran':'Nilai penawaran',{c:'#333'});}
+  if(CM){const lx=W-pad-330; out+=`<rect x="${lx}" y="${y+3}" width="14" height="4" style="fill:${P.ln2}"/>`+T(lx+20,y+10,11,kN,{c:'#333'})+`<line x1="${lx+130}" x2="${lx+146}" y1="${y+5}" y2="${y+5}" style="stroke:${P.cmp};stroke-width:2;stroke-dasharray:5 3"/>`+T(lx+152,y+10,11,k==='n'?'Jumlah penawaran':'Nilai penawaran',{c:'#333'});}
   y+=18;
-  const OH=240; out+=nest(sclLine(f1(tv),M.bins.map(b=>b.lbl),{P,W:W-pad*2,H:OH,l:46,t:22,b:22,yl:true,fs:10,labelAll:M.n<=14,maxLbl:20,avg:cum?null:total/M.n,bg:'#fff',cmp:CM?f1(CM.tot):null}),pad,y,W-pad*2,OH); y+=OH+14;
-  if(V.cards.length){
-    const gv=$('rsc-group').value;
-    out+=T(pad,y+12,13,'Per '+(gv==='w'?'wilayah':gv==='a'?'area':'sales'),{c:'#1f3b73',b:1}); y+=22;
-    const same=$('rsc-same').checked, ym=same?Math.max(1,...V.cards.map(c=>Math.max(...c.vals,...(c.cm||[])))):0;
-    V.cards.forEach((c,i)=>{const x=pad+(i%4)*(cw+12), yy=y+Math.floor(i/4)*(ch+10);
-      out+=`<rect x="${x}" y="${yy}" width="${cw}" height="${ch}" rx="6" style="fill:#fff;stroke:#c9d3e6"/>`+
-        `<circle cx="${x+14}" cy="${yy+15}" r="8" style="fill:${c.c||'#dbe6fb'}"/>`+T(x+14,yy+18,9,String(i+1),{a:'middle',c:c.c?'#fff':'#1d4ed8',b:1})+
-        T(x+28,yy+14,11,c.t.length>24?c.t.slice(0,23)+'…':c.t,{c:'#111',b:1})+T(x+28,yy+26,8.5,c.sub.length>34?c.sub.slice(0,33)+'…':c.sub,{c:'#666'})+T(x+cw-8,yy+19,12,F(c.tot),{a:'end',c:'#111',b:1})+
-        nest(sclLine(c.vals,M.bins.map(b=>b.lbl),{P,W:cw-12,H:88,ymax:ym,avg:cum?null:c.avg,labelAll:false,bg:'#fff',maxLbl:6,fs:8,cmp:c.cm}),x+6,yy+34,cw-12,88)+
-        T(x+8,yy+ch-6,8.5,'Rata-rata '+F(c.avg)+'/'+M.unitS,{c:'#666'})+T(x+cw-8,yy+ch-6,8.5,'Puncak '+M.bins[c.pk].lbl+' · '+F(c.pkv),{a:'end',c:'#666'});});
-    y+=Math.ceil(V.cards.length/4)*(ch+10);
-  }
-  out+=T(pad,y+10,9.5,'Satu data = satu SPI/proyek (Batal tidak dihitung), tanggal = Tgl SPI. Garis putus-putus oranye = rata-rata per '+M.unit+'.'+(CM?' Garis putus-putus ungu = penawaran (filter sama).':''),{c:'#666'}); y+=pad;
+  const OH=240; out+=nest(sclLine(f1(tv),M.bins.map(b=>b.lbl),{P,W:W-pad*2,H:OH,l:46,t:22,b:22,yl:true,fs:10,labelAll:M.n<=14,maxLbl:20,avg:cum?null:total/M.n,bg:'#fff',cmp:CM?f1(CM.tot):null,cmpL:true}),pad,y,W-pad*2,OH); y+=OH+14;
+  out+=T(pad,y+10,9.5,'Satu data = satu SPI/proyek (Batal tidak dihitung), tanggal = Tgl SPI. Garis putus-putus oranye = rata-rata per '+M.unit+'.'+(CM?' Garis putus-putus biru tua = penawaran (filter sama).':''),{c:'#666'}); y+=pad;
   const H=Math.ceil(y), svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="font-family:Arial,Helvetica,sans-serif"><rect width="${W}" height="${H}" style="fill:#fff"/>${out}</svg>`;
   const img=new Image(), S=2;
   img.onload=()=>{const cv=document.createElement('canvas'); cv.width=W*S; cv.height=H*S; const g=cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,cv.width,cv.height); g.drawImage(img,0,0,cv.width,cv.height);
