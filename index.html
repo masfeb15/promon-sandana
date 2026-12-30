@@ -1954,6 +1954,10 @@ thead th{background:var(--surf2)}
         <select id="ptg-st" onchange="buildPtg()"><option value="open">Belum lunas</option><option value="over">Lewat jatuh tempo</option><option value="due">Belum jatuh tempo</option><option value="paid">Lunas</option><option value="all">Semua</option></select>
         <span class="scw-lbl">Wilayah</span><select id="ptg-wil" onchange="buildPtg()"></select>
         <span class="scw-lbl">Tahun faktur</span><select id="ptg-thn" onchange="buildPtg()"></select>
+        <span class="scw-lbl">Periode</span>
+        <select id="ptg-by" onchange="buildPtg()" title="Tanggal yang dipakai untuk memfilter periode"><option value="tgl">Tgl faktur</option><option value="jt">Jatuh tempo</option><option value="byr">Tgl bayar</option></select>
+        <input id="ptg-d1" type="date" onchange="buildPtg()" aria-label="Dari tanggal" style="background:var(--surf);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:12px"><span class="scw-lbl">s.d</span><input id="ptg-d2" type="date" onchange="buildPtg()" aria-label="Sampai tanggal" style="background:var(--surf);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:12px">
+        <select id="ptg-pre" onchange="ptgPreset(this.value)" title="Pilih periode cepat"><option value="">Periode cepat…</option><option value="m0">Bulan ini</option><option value="m1">Bulan lalu</option><option value="q">3 bulan terakhir</option><option value="y">Tahun ini</option><option value="x">Hapus periode</option></select>
         <input id="ptg-q" type="search" placeholder="Cari no. invoice / pelanggan…" oninput="buildPtg()" style="min-width:200px;background:var(--surf);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12px">
         <span style="flex:1"></span>
         <button type="button" class="scw-dl" onclick="ptgXls()">⬇ Unduh Excel</button>
@@ -3667,7 +3671,7 @@ function openModal(src,idx){
       ${relInv.length
         ? `<div style="font-size:11px;color:var(--text3);margin-bottom:10px">
              <b style="color:var(--text)">${relInv.length} invoice</b> · Total DPP: <b style="color:var(--cyan)">${fmt(totalInv,true)}</b>
-             &nbsp;·&nbsp; Key: Kode <span style="font-family:var(--mono);color:var(--blue)">${kodeStr}</span>
+             &nbsp;·&nbsp; Key: Kode <span style="font-family:var(--mono);color:var(--blue)">${kodeStr}</span>${ptgInvSummary(relInv.map(i=>cl(i[I.INV])))}
            </div>`
            + relInv.map(inv=>`
              <div class="inv-row-item">
@@ -3675,6 +3679,7 @@ function openModal(src,idx){
                  <div style="font-family:var(--mono);font-size:11px;color:var(--pink);font-weight:700">${cl(inv[I.INV])}</div>
                  <div style="font-size:11px;color:var(--text2);margin-top:2px">${cl(inv[I.PROYEK]).substring(0,70)}</div>
                  <div style="font-size:10px;color:var(--text3);margin-top:1px">${cl(inv[I.TGL]).substring(0,10)} · ${cl(inv[I.TIPE])} · ${cl(inv[I.AREA]).trim()}</div>
+                 ${ptgInvHtml(cl(inv[I.INV]))}
                </div>
                <div style="text-align:right;flex-shrink:0">
                  <div style="font-family:var(--mono);font-size:12px;font-weight:700">${fmt(num(inv[I.DPP]),true)}</div>
@@ -7847,7 +7852,7 @@ SPH=sphFromSnap();
    Isi PTG_SHEET_ID dan PTG_GID di bawah (gid = angka di URL tab INVOICE_STATUS). */
 const PTG_SHEET_ID=SHEET_ID, PTG_GID='604532761';
 const URL_PTG=`https://docs.google.com/spreadsheets/d/${PTG_SHEET_ID}/export?format=csv&gid=${PTG_GID}&t=`;
-let PTG=[], PTG_ERR='', PTG_LOADED=false, PTG_LIM=200, PTG_ROWS=[];
+let PTG_MAP=new Map(), PTG=[], PTG_ERR='', PTG_LOADED=false, PTG_LIM=200, PTG_ROWS=[];
 const PTG_BK=[['Belum jatuh tempo',-1e9,0],['1–30 hari',1,30],['31–60 hari',31,60],['61–90 hari',61,90],['91–180 hari',91,180],['181–365 hari',181,365],['> 365 hari',366,1e9]];
 function ptgToday(){const n=new Date(Date.now()+7*36e5);return Math.floor(n.getTime()/864e5);}
 function ptgParse(txt){
@@ -7856,7 +7861,7 @@ function ptgParse(txt){
   const T=ptgToday();
   return R.slice(1).filter(r=>cl(r[0])).map(r=>{
     const jt=scwParseDay(r[10]), lunas=/^lunas$/i.test(cl(r[9])), tgl=scwParseDay(r[1]), sisa=num(r[8]);
-    return {no:cl(r[0]),tgl,thn:tgl!=null?new Date(tgl*864e5).getUTCFullYear():0,idp:cl(r[2]),pel:cl(r[3]),wil:cl(r[4])||'(tanpa wilayah)',nilai:num(r[5]),sisa:lunas?0:sisa,lunas,jt,byr:scwParseDay(r[11]),par:cl(r[12]),
+    return {no:cl(r[0]),tgl,thn:tgl!=null?new Date(tgl*864e5).getUTCFullYear():0,idp:cl(r[2]),pel:cl(r[3]),wil:cl(r[4])||'(tanpa wilayah)',nilai:num(r[5]),sisa:lunas?0:sisa,lunas,jt,byr:scwParseDay(r[11]),par:cl(r[12]),bn:cl(r[14]),
       umur:(!lunas&&jt!=null)?T-jt:null};
   });
 }
@@ -7865,11 +7870,33 @@ async function ptgLoad(manual){
   try{
     const r=await fetchSheet(URL_PTG,2,1200); if(!(r&&r.ok)) throw new Error('HTTP '+(r&&r.status));
     const t=await r.text(); if(/^\s*<(!DOCTYPE|html)/i.test(t)) throw new Error('sheet belum dibagikan (Anyone with the link → Viewer)');
-    PTG=ptgParse(t); PTG_ERR=''; PTG_LOADED=true; srcSet('ptg',true,PTG.length,'live · '+PTG.length+' faktur');
+    PTG=ptgParse(t); PTG_MAP=new Map(PTG.map(r=>[r.no.toUpperCase(),r])); PTG_ERR=''; PTG_LOADED=true; srcSet('ptg',true,PTG.length,'live · '+PTG.length+' faktur');
     if(manual) toast('Data piutang dimuat ('+PTG.length+' faktur)','ok');
   }catch(e){console.warn('PTG gagal:',e);PTG_ERR=e.message;PTG_LOADED=true;srcSet('ptg',false,0,e.message);}
   $('ptg-thn')&&($('ptg-thn').innerHTML='');
   if($('page-ptg')&&$('page-ptg').classList.contains('active')) buildPtg();
+}
+/* status pembayaran satu invoice (dari tab INVOICE_STATUS) untuk daftar invoice di detail proyek */
+function ptgDelay(r){ /* hari keterlambatan terhadap jatuh tempo: belum lunas → sampai hari ini; lunas → tgl bayar terakhir − jatuh tempo */
+  if(r.jt==null) return null; const end=r.lunas?r.byr:ptgToday(); if(end==null) return null; return end-r.jt;
+}
+function ptgInvHtml(no){
+  if(!PTG_LOADED||!PTG.length) return '';
+  const r=PTG_MAP.get(String(no||'').trim().toUpperCase());
+  if(!r) return `<div style="font-size:10px;color:var(--text3);margin-top:4px">💳 Belum ada di data pembayaran (Accurate)</div>`;
+  const d=ptgDelay(r), late=d!=null&&d>0;
+  const badge=r.lunas?`<span style="background:rgba(16,185,129,.15);color:var(--green);border-radius:6px;padding:1px 7px;font-weight:700">✓ Lunas</span>`
+    :late?`<span style="background:rgba(239,68,68,.15);color:var(--red);border-radius:6px;padding:1px 7px;font-weight:700">Belum lunas · lewat JT</span>`
+    :`<span style="background:rgba(245,158,11,.15);color:var(--amber);border-radius:6px;padding:1px 7px;font-weight:700">Belum lunas</span>`;
+  const it=(k,v)=>`<span style="white-space:nowrap"><span style="color:var(--text3)">${k}</span> <b style="color:var(--text2)">${v}</b></span>`;
+  const dl=d==null?'':late?`<span style="color:var(--red);font-weight:700;white-space:nowrap">⏱ Delay ${d} hari</span>`:(r.lunas?`<span style="color:var(--green);white-space:nowrap">tepat waktu</span>`:`<span style="color:var(--text3);white-space:nowrap">${-d} hari lagi</span>`);
+  return `<div style="display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:10px;margin-top:5px">${badge}${it('Jatuh tempo',r.jt!=null?scwDayStr(r.jt):'—')}${it('Tgl bayar',r.byr!=null?scwDayStr(r.byr):'—')}${it('No. bayar',scwEsc(r.bn||'—'))}${dl}${(!r.lunas&&r.sisa)?it('Sisa',fmt(r.sisa,true)+(/^ya/i.test(r.par)?' ◐':'')):''}</div>`;
+}
+function ptgInvSummary(nos){
+  if(!PTG_LOADED||!PTG.length) return '';
+  const rs=nos.map(n=>PTG_MAP.get(String(n||'').trim().toUpperCase())).filter(Boolean); if(!rs.length) return '';
+  const ls=rs.filter(r=>r.lunas).length, bl=rs.length-ls, ov=rs.filter(r=>!r.lunas&&(ptgDelay(r)||0)>0).length, sisa=rs.filter(r=>!r.lunas).reduce((a,r)=>a+r.sisa,0);
+  return ` &nbsp;·&nbsp; 💳 <b style="color:var(--green)">${ls} lunas</b>${bl?` · <b style="color:var(--amber)">${bl} belum lunas</b>`:''}${ov?` · <b style="color:var(--red)">${ov} lewat JT</b>`:''}${sisa?` · Sisa <b style="color:var(--text)">${fmt(sisa,true)}</b>`:''}`;
 }
 function ptgFilt(skipSt){
   const st=$('ptg-st').value, wil=$('ptg-wil').value, thn=$('ptg-thn').value, q=$('ptg-q').value.trim().toLowerCase();
@@ -7879,6 +7906,8 @@ function ptgFilt(skipSt){
       if(st==='over'&&!(r.umur!=null&&r.umur>0)) return false; if(st==='due'&&!(!r.lunas&&!(r.umur!=null&&r.umur>0))) return false;
     }
     if(wil&&r.wil!==wil) return false; if(thn&&String(r.thn)!==thn) return false;
+    const d1=$('ptg-d1').value?scwParseDay($('ptg-d1').value):null, d2=$('ptg-d2').value?scwParseDay($('ptg-d2').value):null;
+    if(d1!=null||d2!=null){ const v=r[$('ptg-by').value]; if(v==null) return false; if(d1!=null&&v<d1) return false; if(d2!=null&&v>d2) return false; }
     if(q&&!(r.no+' '+r.pel+' '+r.idp).toLowerCase().includes(q)) return false; return true;});
 }
 function buildPtg(){
@@ -7901,7 +7930,7 @@ function buildPtg(){
   const F=x=>fmt(x,true), base=ptgFilt(true), open=base.filter(r=>!r.lunas), over=open.filter(r=>r.umur!=null&&r.umur>0), due=open.filter(r=>!(r.umur!=null&&r.umur>0));
   const sum=a=>a.reduce((s,r)=>s+r.sisa,0), par=open.filter(r=>/^ya/i.test(r.par)).length, par2=open.filter(r=>r.par==='Ya?').length;
   const k=(cls,l,v,s)=>`<div class="mg-k ${cls}"><div class="mg-kl">${l}</div><div class="mg-kv">${v}</div><div class="mg-ks">${s}</div></div>`;
-  $('ptg-kpi').innerHTML=k('neu','Total piutang (tanpa PPN)',F(sum(open)),open.length+' faktur belum lunas')+k('bad','Lewat jatuh tempo',F(sum(over)),over.length+' faktur'+(open.length?' · '+(sum(over)/Math.max(1,sum(open))*100).toFixed(0)+'% dari piutang':''))+k('good','Belum jatuh tempo',F(sum(due)),due.length+' faktur')+k('warn','Rata-rata umur lewat JT',over.length?Math.round(over.reduce((s,r)=>s+r.umur,0)/over.length)+' hari':'—',over.length?'terlama '+Math.max(...over.map(r=>r.umur))+' hari':'')+k('neu','Faktur lunas',String(base.filter(r=>r.lunas).length),'dari '+base.length+' faktur (filter wilayah/tahun)');
+  $('ptg-kpi').innerHTML=k('neu','Total piutang (tanpa PPN)',F(sum(open)),open.length+' faktur belum lunas')+k('bad','Lewat jatuh tempo',F(sum(over)),over.length+' faktur'+(open.length?' · '+(sum(over)/Math.max(1,sum(open))*100).toFixed(0)+'% dari piutang':''))+k('good','Belum jatuh tempo',F(sum(due)),due.length+' faktur')+k('warn','Rata-rata umur lewat JT',over.length?Math.round(over.reduce((s,r)=>s+r.umur,0)/over.length)+' hari':'—',over.length?'terlama '+Math.max(...over.map(r=>r.umur))+' hari':'')+k('neu','Faktur lunas',String(base.filter(r=>r.lunas).length),'senilai '+F(base.filter(r=>r.lunas).reduce((a,r)=>a+r.nilai,0))+' · dari '+base.length+' faktur');
   $('ptg-aging').innerHTML=PTG_BK.map(b=>{const a=open.filter(r=>r.umur!=null&&(b[1]<=0?r.umur<=0:r.umur>=b[1]&&r.umur<=b[2]))||[]; const v=sum(a), mx=Math.max(1,...PTG_BK.map(c=>sum(open.filter(r=>r.umur!=null&&(c[1]<=0?r.umur<=0:r.umur>=c[1]&&r.umur<=c[2]))))), col=b[1]<=0?'var(--green)':b[1]>180?'var(--red)':b[1]>60?'var(--orange)':'var(--amber)';
     return `<div style="display:grid;grid-template-columns:120px minmax(0,1fr) 92px 44px;gap:8px;align-items:center;font-size:11px;margin:5px 0;cursor:pointer" onclick="ptgBucket(${b[1]},${b[2]})"><span>${b[0]}</span><span style="background:var(--surf2,#1e2a44);border-radius:4px;height:12px;display:block"><i style="display:block;height:12px;border-radius:4px;background:${col};width:${(v/mx*100).toFixed(1)}%"></i></span><b style="text-align:right">${F(v)}</b><span style="color:var(--text3);text-align:right">${a.length}</span></div>`;}).join('');
   const tp={}; over.forEach(r=>{(tp[r.pel]||(tp[r.pel]={n:0,v:0,max:0})).v+=r.sisa;tp[r.pel].n++;tp[r.pel].max=Math.max(tp[r.pel].max,r.umur);});
@@ -7916,11 +7945,24 @@ function buildPtg(){
   $('ptg-note').innerHTML='Nilai = <b>tanpa PPN</b>. Umur = hari sejak jatuh tempo (hari ini '+scwDayStr(mxu)+').'+(par2?` ◐ <b>${par2}</b> faktur belum lunas sudah ada pembayaran tetapi sisanya tidak ada di ekspor → nilai penuh ditampilkan (kemungkinan terlalu besar). Tambahkan kolom <i>Sisa/Terhutang</i> pada ekspor Accurate agar akurat.`:(par?` ◐ ${par} faktur dibayar sebagian.`:''))+' Klik baris umur / pelanggan untuk memfilter.';
   $('ptg-sub').textContent=open.length+' faktur belum lunas · '+over.length+' lewat jatuh tempo · diperbarui '+(PTG.length?'dari tab INVOICE_STATUS':'');
 }
+function ptgPreset(v){
+  $('ptg-pre').value=''; const t=new Date(Date.now()+7*36e5), Y=t.getUTCFullYear(), M=t.getUTCMonth(), iso=d=>d.toISOString().slice(0,10), U=(y,m,d)=>new Date(Date.UTC(y,m,d));
+  if(v==='m0'){$('ptg-d1').value=iso(U(Y,M,1));$('ptg-d2').value=iso(U(Y,M+1,0));}
+  else if(v==='m1'){$('ptg-d1').value=iso(U(Y,M-1,1));$('ptg-d2').value=iso(U(Y,M,0));}
+  else if(v==='q'){$('ptg-d1').value=iso(U(Y,M-2,1));$('ptg-d2').value=iso(U(Y,M+1,0));}
+  else if(v==='y'){$('ptg-d1').value=iso(U(Y,0,1));$('ptg-d2').value=iso(U(Y,11,31));}
+  else if(v==='x'){$('ptg-d1').value='';$('ptg-d2').value='';}
+  buildPtg();
+}
 function ptgBucket(a,b){ $('ptg-st').value=a<=0?'due':'over'; buildPtg(); }
 function ptgXls(){
   if(!PTG_ROWS.length){toast('Tidak ada data','info');return;}
-  const a=PTG_ROWS.map(r=>({'No Invoice':r.no,'Tanggal':r.tgl!=null?scwDayStr(r.tgl):'','Pelanggan':r.pel,'Wilayah':r.wil,'Nilai (tanpa PPN)':Math.round(r.nilai),'Sisa (tanpa PPN)':Math.round(r.sisa),'Jatuh Tempo':r.jt!=null?scwDayStr(r.jt):'','Status':r.lunas?'Lunas':(r.umur>0?'Lewat jatuh tempo':'Belum jatuh tempo'),'Umur lewat JT (hari)':r.umur!=null&&r.umur>0?r.umur:'','Parsial':r.par}));
-  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(a),'Piutang'); XLSX.writeFile(wb,'Piutang-'+scwDayStr(ptgToday()).replace(/\s+/g,'-')+'.xlsx'); toast('Excel diunduh','ok');
+  const T=ptgToday(), dd=r=>{if(r.jt==null)return '';const e=r.lunas?r.byr:T; return e==null?'':e-r.jt;};
+  const a=PTG_ROWS.map(r=>({'No Invoice':r.no,'Tanggal Faktur':r.tgl!=null?scwDayStr(r.tgl):'','Pelanggan':r.pel,'Wilayah':r.wil,'Nilai (tanpa PPN)':Math.round(r.nilai),'Sisa (tanpa PPN)':Math.round(r.sisa),'Status':r.lunas?'Lunas':'Belum lunas','Jatuh Tempo':r.jt!=null?scwDayStr(r.jt):'','Tgl Bayar Terakhir':r.byr!=null?scwDayStr(r.byr):'','No Pembayaran Terakhir':r.bn||'','Delay (hari)':dd(r)!==''&&dd(r)>0?dd(r):'','Keterangan':r.lunas?(dd(r)>0?'Lunas terlambat':'Lunas'):(r.umur>0?'Belum lunas · lewat jatuh tempo':'Belum lunas · belum jatuh tempo'),'Parsial':r.par}));
+  const by={tgl:'Tgl faktur',jt:'Jatuh tempo',byr:'Tgl bayar'}[$('ptg-by').value], d1=$('ptg-d1').value, d2=$('ptg-d2').value, R=PTG_ROWS, L=R.filter(r=>r.lunas), B=R.filter(r=>!r.lunas), O=B.filter(r=>r.umur>0);
+  const sm=[['LAPORAN STATUS INVOICE'],['Dibuat',scwDayStr(T)],['Periode ('+by+')',(d1||d2)?((d1?scwDayStr(scwParseDay(d1)):'awal')+' s.d '+(d2?scwDayStr(scwParseDay(d2)):'akhir')):'Semua'],['Filter status',$('ptg-st').selectedOptions[0].text],['Wilayah',$('ptg-wil').value||'Semua'],[],
+    ['','Jumlah faktur','Nilai (tanpa PPN)','Sisa (tanpa PPN)'],['Lunas',L.length,Math.round(L.reduce((s,r)=>s+r.nilai,0)),0],['Belum lunas',B.length,Math.round(B.reduce((s,r)=>s+r.nilai,0)),Math.round(B.reduce((s,r)=>s+r.sisa,0))],['  · lewat jatuh tempo',O.length,Math.round(O.reduce((s,r)=>s+r.nilai,0)),Math.round(O.reduce((s,r)=>s+r.sisa,0))],['Total',R.length,Math.round(R.reduce((s,r)=>s+r.nilai,0)),Math.round(B.reduce((s,r)=>s+r.sisa,0))]];
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sm),'Ringkasan'); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(a),'Faktur'); XLSX.writeFile(wb,'Status-Invoice-'+scwDayStr(T).replace(/\s+/g,'-')+'.xlsx'); toast('Excel diunduh','ok');
 }
 
 async function sphLoad(){
