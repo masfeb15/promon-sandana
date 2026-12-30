@@ -1992,7 +1992,7 @@ thead th{background:var(--surf2)}
         <select id="rsc-mode" onchange="buildRspChart()" aria-label="Tampilan"><option value="mon">Per periode</option><option value="cum">Kumulatif</option></select>
         <select id="rsc-group" onchange="buildRspChart()" aria-label="Pengelompokan" title="Gabungkan sales dalam satu grafik"><option value="s">Per sales</option><option value="w">Gabung per wilayah</option><option value="a">Gabung per area</option></select>
         <label class="scw-chk"><input type="checkbox" id="rsc-same" onchange="buildRspChart()"> Skala sama</label>
-        <label class="scw-chk" title="Tampilkan/sembunyikan garis rata-rata putus-putus oranye"><input type="checkbox" id="rsc-avg" checked onchange="buildRspChart()"> Garis rata-rata</label>
+        <label class="scw-chk" title="Tampilkan/sembunyikan garis rata-rata putus-putus oranye"><input type="checkbox" id="rsc-avg" onchange="buildRspChart()"> Garis rata-rata</label>
         <label class="scw-chk" title="Tambahkan garis putus-putus biru tua: nilai/jumlah penawaran (data Grafik Penawaran per Sales) dengan filter yang sama"><input type="checkbox" id="rsc-cmp" onchange="buildRspChart()"> Bandingkan dgn penawaran</label>
         <span style="flex:1"></span>
         <button type="button" class="scw-dl" onclick="rscImg()" title="Unduh grafik sebagai gambar PNG (ringkasan + grafik total)">🖼 Unduh Gambar</button>
