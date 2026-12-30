@@ -871,6 +871,7 @@ td.t-dok{max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:11px;c
 .scw-dd-all{border-bottom:1px solid var(--border);margin-bottom:4px;padding-bottom:4px;font-weight:700}
 .scw-chk{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);cursor:pointer}
 .scw-chk input{accent-color:var(--blue)}
+.ptg-t th,.ptg-t td{padding:6px 10px!important;white-space:nowrap;font-size:12px}.ptg-t td:nth-child(3){max-width:260px;overflow:hidden;text-overflow:ellipsis}.ptg-t th:first-child,.ptg-t td:first-child{position:static!important;min-width:0!important;width:auto!important}
 .scw-dl{background:var(--blue-d,rgba(59,130,246,.12));border:1px solid var(--blue);border-radius:7px;color:var(--blue);font-size:12px;font-weight:700;padding:7px 12px;cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:6px;margin-left:auto}
 .scw-dl:hover{filter:brightness(1.15)}
 .scw-wrap{background:var(--surf);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden}
@@ -1187,6 +1188,10 @@ thead th{background:var(--surf2)}
   <div class="s-item" onclick="goPage('rsp',this)" id="si-rsp" style="color:var(--amber)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="5"/><path d="M8.5 12.5L7 22l5-3 5 3-1.5-9.5"/></svg>
     Ranking SPI
+  </div>
+  <div class="s-item" onclick="goPage('ptg',this)" id="si-ptg" style="color:var(--pink)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
+    Piutang
   </div>
   <div class="s-item" onclick="goPage('lg',this)" id="si-lg" style="color:var(--cyan)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
@@ -1934,6 +1939,37 @@ thead th{background:var(--surf2)}
     </div>
   </div>
 
+  <!-- ═══ PIUTANG / STATUS INVOICE ═══ -->
+  <div class="page" id="page-ptg">
+    <div class="sec-hd">
+      <div>
+        <div class="sec-title" style="color:var(--pink)">💳 Piutang — Status Invoice</div>
+        <div class="sec-sub" id="ptg-sub">Memuat…</div>
+      </div>
+    </div>
+    <div id="ptg-setup" class="scw-note" style="display:none"></div>
+    <div id="ptg-main">
+      <div class="scw-bar">
+        <span class="scw-lbl">Status</span>
+        <select id="ptg-st" onchange="buildPtg()"><option value="open">Belum lunas</option><option value="over">Lewat jatuh tempo</option><option value="due">Belum jatuh tempo</option><option value="paid">Lunas</option><option value="all">Semua</option></select>
+        <span class="scw-lbl">Wilayah</span><select id="ptg-wil" onchange="buildPtg()"></select>
+        <span class="scw-lbl">Tahun faktur</span><select id="ptg-thn" onchange="buildPtg()"></select>
+        <input id="ptg-q" type="search" placeholder="Cari no. invoice / pelanggan…" oninput="buildPtg()" style="min-width:200px;background:var(--surf);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12px">
+        <span style="flex:1"></span>
+        <button type="button" class="scw-dl" onclick="ptgXls()">⬇ Unduh Excel</button>
+        <button type="button" class="scw-dl" onclick="ptgLoad(true)" title="Muat ulang dari Google Sheet">↻ Muat ulang</button>
+      </div>
+      <div class="mg-kpi" id="ptg-kpi"></div>
+      <div class="rsc-over-wrap" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px" id="ptg-two">
+        <div class="scw-wrap" style="padding:12px"><div style="font-size:12px;font-weight:700;margin-bottom:8px">Umur piutang (lewat jatuh tempo)</div><div id="ptg-aging"></div></div>
+        <div class="scw-wrap" style="padding:12px"><div style="font-size:12px;font-weight:700;margin-bottom:8px">10 pelanggan — piutang lewat jatuh tempo terbesar</div><div id="ptg-top"></div></div>
+      </div>
+      <div class="scw-note" id="ptg-note" style="margin-top:8px"></div>
+      <div class="scw-wrap" style="margin-top:10px"><div style="overflow:auto;max-height:70vh"><table class="scw-table ptg-t" id="ptg-tbl"></table></div></div>
+      <div style="text-align:center;margin:8px"><button type="button" class="scw-dl" id="ptg-more" onclick="PTG_LIM+=200;buildPtg()" style="display:none">Tampilkan 200 lagi</button></div>
+    </div>
+  </div>
+
   <!-- ═══ RANKING SPI ═══ -->
   <div class="page" id="page-rsp">
     <div class="sec-hd">
@@ -2632,6 +2668,7 @@ async function loadData(manual=false){
     srcSet('db',!srcInfo,ALL.length,srcInfo||'dari tab list');
     try{applyEditOverlay();}catch(e){}
     try{sphLoad();}catch(e){console.warn(e);}
+    try{ptgLoad();}catch(e){console.warn(e);}
 
     ldP(40,'Mengambil invoice…');
     try{const r2=await fetchSheet(URL_INV, 3, 2000);if(r2.ok){const t2=await r2.text();INV=parseCSV(t2).slice(1).filter(r=>r.length>5&&cl(r[I.INV]));invOk=true;srcSet('inv',true,INV.length);}else srcSet('inv',false,null,'HTTP '+r2.status);}catch(e){console.warn('INV gagal:',e);srcSet('inv',false,null,e.message);}
@@ -6562,6 +6599,7 @@ function goPage(page,el){
   if(page==='dash' && ALL.length) buildCockpit();
   if(page==='sph') buildSph();
   if(page==='rsp') buildRsp();
+  if(page==='ptg') buildPtg();
   if(page==='lg') buildLg();
   if(page==='users') userLoad();
 }
@@ -7004,7 +7042,7 @@ function initCostControl() {
 /* ══ LOGIN & MANAJEMEN USER ══ */
 let AUTH=null;
 const AUTH_KEY='pc_auth';
-const AUTH_MENUS=[['dash','Dashboard'],['mgmt','Ringkasan Manajemen'],['progress','Proyek Berjalan'],['database','Database'],['invoice','Invoice'],['pic','Ringkasan PIC'],['scweek','Realisasi SC Teknik'],['target','Target Bulanan'],['alerts','Alert Delay'],['costcontrol','Cost Control'],['sph','SPH Penawaran'],['rsp','Ranking SPI'],['lg','Log Progress']];
+const AUTH_MENUS=[['dash','Dashboard'],['mgmt','Ringkasan Manajemen'],['progress','Proyek Berjalan'],['database','Database'],['invoice','Invoice'],['pic','Ringkasan PIC'],['scweek','Realisasi SC Teknik'],['target','Target Bulanan'],['alerts','Alert Delay'],['costcontrol','Cost Control'],['sph','SPH Penawaran'],['rsp','Ranking SPI'],['ptg','Piutang'],['lg','Log Progress']];
 const canEdit=()=>!AUTH||AUTH.role==='ADMIN'||AUTH.role==='EDITOR';
 function authStore(){try{return localStorage.getItem(AUTH_KEY)?localStorage:sessionStorage;}catch(e){return null;}}
 function authRead(){try{const s=localStorage.getItem(AUTH_KEY)||sessionStorage.getItem(AUTH_KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
@@ -7804,6 +7842,87 @@ function sphParse(txt){
   return sphAgg(lines);
 }
 SPH=sphFromSnap();
+/* ══════════ PIUTANG / STATUS INVOICE ══════════
+   Sumber: tab "INVOICE_STATUS" (dihasilkan Apps Script invoice_status.gs dari ekspor Accurate). Nilai TANPA PPN.
+   Isi PTG_SHEET_ID dan PTG_GID di bawah (gid = angka di URL tab INVOICE_STATUS). */
+const PTG_SHEET_ID=SHEET_ID, PTG_GID='604532761';
+const URL_PTG=`https://docs.google.com/spreadsheets/d/${PTG_SHEET_ID}/export?format=csv&gid=${PTG_GID}&t=`;
+let PTG=[], PTG_ERR='', PTG_LOADED=false, PTG_LIM=200, PTG_ROWS=[];
+const PTG_BK=[['Belum jatuh tempo',-1e9,0],['1–30 hari',1,30],['31–60 hari',31,60],['61–90 hari',61,90],['91–180 hari',91,180],['181–365 hari',181,365],['> 365 hari',366,1e9]];
+function ptgToday(){const n=new Date(Date.now()+7*36e5);return Math.floor(n.getTime()/864e5);}
+function ptgParse(txt){
+  const R=parseCSV(txt); if(R.length<2) return [];
+  const h=R[0].map(c=>cl(c).toLowerCase()); if(h[0]!=='no invoice') throw new Error('header tab bukan INVOICE_STATUS (kolom A harus "No Invoice")');
+  const T=ptgToday();
+  return R.slice(1).filter(r=>cl(r[0])).map(r=>{
+    const jt=scwParseDay(r[10]), lunas=/^lunas$/i.test(cl(r[9])), tgl=scwParseDay(r[1]), sisa=num(r[8]);
+    return {no:cl(r[0]),tgl,thn:tgl!=null?new Date(tgl*864e5).getUTCFullYear():0,idp:cl(r[2]),pel:cl(r[3]),wil:cl(r[4])||'(tanpa wilayah)',nilai:num(r[5]),sisa:lunas?0:sisa,lunas,jt,byr:scwParseDay(r[11]),par:cl(r[12]),
+      umur:(!lunas&&jt!=null)?T-jt:null};
+  });
+}
+async function ptgLoad(manual){
+  if(!PTG_GID){PTG=[];PTG_LOADED=true;if($('page-ptg')&&$('page-ptg').classList.contains('active'))buildPtg();return;}
+  try{
+    const r=await fetchSheet(URL_PTG,2,1200); if(!(r&&r.ok)) throw new Error('HTTP '+(r&&r.status));
+    const t=await r.text(); if(/^\s*<(!DOCTYPE|html)/i.test(t)) throw new Error('sheet belum dibagikan (Anyone with the link → Viewer)');
+    PTG=ptgParse(t); PTG_ERR=''; PTG_LOADED=true; srcSet('ptg',true,PTG.length,'live · '+PTG.length+' faktur');
+    if(manual) toast('Data piutang dimuat ('+PTG.length+' faktur)','ok');
+  }catch(e){console.warn('PTG gagal:',e);PTG_ERR=e.message;PTG_LOADED=true;srcSet('ptg',false,0,e.message);}
+  $('ptg-thn')&&($('ptg-thn').innerHTML='');
+  if($('page-ptg')&&$('page-ptg').classList.contains('active')) buildPtg();
+}
+function ptgFilt(skipSt){
+  const st=$('ptg-st').value, wil=$('ptg-wil').value, thn=$('ptg-thn').value, q=$('ptg-q').value.trim().toLowerCase();
+  return PTG.filter(r=>{
+    if(!skipSt){
+      if(st==='open'&&r.lunas) return false; if(st==='paid'&&!r.lunas) return false;
+      if(st==='over'&&!(r.umur!=null&&r.umur>0)) return false; if(st==='due'&&!(!r.lunas&&!(r.umur!=null&&r.umur>0))) return false;
+    }
+    if(wil&&r.wil!==wil) return false; if(thn&&String(r.thn)!==thn) return false;
+    if(q&&!(r.no+' '+r.pel+' '+r.idp).toLowerCase().includes(q)) return false; return true;});
+}
+function buildPtg(){
+  const setup=$('ptg-setup'), main=$('ptg-main');
+  if(!PTG_GID||PTG_ERR&&!PTG.length){
+    main.style.display='none'; setup.style.display='';
+    setup.innerHTML=!PTG_GID?'<b>Sumber data belum diatur.</b><br>1) Pasang <code>invoice_status.gs</code> di Google Sheet, tempel ekspor Accurate ke tab <code>RAW_HISTORI</code>, jalankan menu <b>Piutang → Proses RAW_HISTORI</b>.<br>2) Bagikan sheet (Anyone with the link → Viewer).<br>3) Salin angka <code>gid</code> tab <code>INVOICE_STATUS</code> dari URL, isi <code>PTG_GID</code> (dan <code>PTG_SHEET_ID</code> bila sheet-nya berbeda) di index.html.'
+      :'<b>Gagal membaca tab INVOICE_STATUS:</b> '+scwEsc(PTG_ERR)+'<br>Periksa gid, dan pastikan sheet dibagikan "Anyone with the link → Viewer".';
+    $('ptg-sub').textContent=!PTG_GID?'Belum terhubung':'Gagal memuat'; return;
+  }
+  setup.style.display='none'; main.style.display='';
+  if(!PTG_LOADED){ $('ptg-sub').textContent='Memuat…'; return; }
+  if(!$('ptg-thn').options.length){
+    const ys=[...new Set(PTG.map(r=>r.thn).filter(Boolean))].sort((a,b)=>b-a);
+    $('ptg-thn').innerHTML='<option value="">Semua</option>'+ys.map(y=>`<option>${y}</option>`).join('');
+    const ws=[...new Set(PTG.map(r=>r.wil))].sort(); $('ptg-wil').innerHTML='<option value="">Semua</option>'+ws.map(w=>`<option>${scwEsc(w)}</option>`).join('');
+  }
+  PTG_LIM=buildPtg._k===($('ptg-st').value+$('ptg-wil').value+$('ptg-thn').value+$('ptg-q').value)?PTG_LIM:200;
+  buildPtg._k=$('ptg-st').value+$('ptg-wil').value+$('ptg-thn').value+$('ptg-q').value;
+  const F=x=>fmt(x,true), base=ptgFilt(true), open=base.filter(r=>!r.lunas), over=open.filter(r=>r.umur!=null&&r.umur>0), due=open.filter(r=>!(r.umur!=null&&r.umur>0));
+  const sum=a=>a.reduce((s,r)=>s+r.sisa,0), par=open.filter(r=>/^ya/i.test(r.par)).length, par2=open.filter(r=>r.par==='Ya?').length;
+  const k=(cls,l,v,s)=>`<div class="mg-k ${cls}"><div class="mg-kl">${l}</div><div class="mg-kv">${v}</div><div class="mg-ks">${s}</div></div>`;
+  $('ptg-kpi').innerHTML=k('neu','Total piutang (tanpa PPN)',F(sum(open)),open.length+' faktur belum lunas')+k('bad','Lewat jatuh tempo',F(sum(over)),over.length+' faktur'+(open.length?' · '+(sum(over)/Math.max(1,sum(open))*100).toFixed(0)+'% dari piutang':''))+k('good','Belum jatuh tempo',F(sum(due)),due.length+' faktur')+k('warn','Rata-rata umur lewat JT',over.length?Math.round(over.reduce((s,r)=>s+r.umur,0)/over.length)+' hari':'—',over.length?'terlama '+Math.max(...over.map(r=>r.umur))+' hari':'')+k('neu','Faktur lunas',String(base.filter(r=>r.lunas).length),'dari '+base.length+' faktur (filter wilayah/tahun)');
+  $('ptg-aging').innerHTML=PTG_BK.map(b=>{const a=open.filter(r=>r.umur!=null&&(b[1]<=0?r.umur<=0:r.umur>=b[1]&&r.umur<=b[2]))||[]; const v=sum(a), mx=Math.max(1,...PTG_BK.map(c=>sum(open.filter(r=>r.umur!=null&&(c[1]<=0?r.umur<=0:r.umur>=c[1]&&r.umur<=c[2]))))), col=b[1]<=0?'var(--green)':b[1]>180?'var(--red)':b[1]>60?'var(--orange)':'var(--amber)';
+    return `<div style="display:grid;grid-template-columns:120px minmax(0,1fr) 92px 44px;gap:8px;align-items:center;font-size:11px;margin:5px 0;cursor:pointer" onclick="ptgBucket(${b[1]},${b[2]})"><span>${b[0]}</span><span style="background:var(--surf2,#1e2a44);border-radius:4px;height:12px;display:block"><i style="display:block;height:12px;border-radius:4px;background:${col};width:${(v/mx*100).toFixed(1)}%"></i></span><b style="text-align:right">${F(v)}</b><span style="color:var(--text3);text-align:right">${a.length}</span></div>`;}).join('');
+  const tp={}; over.forEach(r=>{(tp[r.pel]||(tp[r.pel]={n:0,v:0,max:0})).v+=r.sisa;tp[r.pel].n++;tp[r.pel].max=Math.max(tp[r.pel].max,r.umur);});
+  const tl=Object.entries(tp).sort((a,b)=>b[1].v-a[1].v).slice(0,10);
+  $('ptg-top').innerHTML=tl.length?tl.map((e,i)=>`<div style="display:grid;grid-template-columns:18px minmax(0,1fr) 88px 70px;gap:8px;font-size:11px;margin:5px 0;cursor:pointer" onclick="$('ptg-q').value='${jsq(e[0])}';$('ptg-st').value='over';buildPtg()"><span style="color:var(--text3)">${i+1}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${scwEsc(e[0])}">${scwEsc(e[0])}</span><b style="text-align:right">${F(e[1].v)}</b><span style="color:var(--text3);text-align:right">${e[1].n} fk · ${e[1].max}h</span></div>`).join(''):'<div style="color:var(--text3);font-size:12px">Tidak ada.</div>';
+  const rows=ptgFilt(false).sort((a,b)=>(b.umur==null?-1e9:b.umur)-(a.umur==null?-1e9:a.umur)||b.sisa-a.sisa); PTG_ROWS=rows;
+  const stl=$('ptg-st').value, mxu=ptgToday();
+  $('ptg-tbl').innerHTML=`<thead><tr><th>No. Invoice</th><th>Tanggal</th><th>Pelanggan</th><th>Wilayah</th><th class="r">Nilai (tanpa PPN)</th><th class="r">Sisa (tanpa PPN)</th><th>Jatuh tempo</th><th>Status</th></tr></thead><tbody>${
+    rows.slice(0,PTG_LIM).map(r=>{const ov=r.umur!=null&&r.umur>0, stt=r.lunas?'<span style="color:var(--green)">Lunas</span>':ov?`<span style="color:var(--red);font-weight:700">Lewat ${r.umur} hari</span>`:`<span style="color:var(--amber)">Belum JT${r.umur!=null?' ('+(-r.umur)+' hari lagi)':''}</span>`;
+      return `<tr><td style="font-family:var(--mono)">${scwEsc(r.no)}</td><td>${r.tgl!=null?scwDayStr(r.tgl):''}</td><td>${scwEsc(r.pel)}</td><td>${scwEsc(r.wil)}</td><td class="r">${r.nilai.toLocaleString('id-ID')}</td><td class="r">${r.lunas?'—':r.sisa.toLocaleString('id-ID')+(/^ya/i.test(r.par)?' <span title="'+(r.par==='Ya?'?'Sudah ada pembayaran; sisa belum diketahui (nilai penuh ditampilkan)':'Dibayar sebagian')+'" style="color:var(--amber)">◐</span>':'')}</td><td>${r.jt!=null?scwDayStr(r.jt):''}</td><td>${stt}</td></tr>`;}).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:16px">Tidak ada faktur untuk filter ini</td></tr>'}</tbody>`;
+  $('ptg-more').style.display=rows.length>PTG_LIM?'':'none';
+  $('ptg-note').innerHTML='Nilai = <b>tanpa PPN</b>. Umur = hari sejak jatuh tempo (hari ini '+scwDayStr(mxu)+').'+(par2?` ◐ <b>${par2}</b> faktur belum lunas sudah ada pembayaran tetapi sisanya tidak ada di ekspor → nilai penuh ditampilkan (kemungkinan terlalu besar). Tambahkan kolom <i>Sisa/Terhutang</i> pada ekspor Accurate agar akurat.`:(par?` ◐ ${par} faktur dibayar sebagian.`:''))+' Klik baris umur / pelanggan untuk memfilter.';
+  $('ptg-sub').textContent=open.length+' faktur belum lunas · '+over.length+' lewat jatuh tempo · diperbarui '+(PTG.length?'dari tab INVOICE_STATUS':'');
+}
+function ptgBucket(a,b){ $('ptg-st').value=a<=0?'due':'over'; buildPtg(); }
+function ptgXls(){
+  if(!PTG_ROWS.length){toast('Tidak ada data','info');return;}
+  const a=PTG_ROWS.map(r=>({'No Invoice':r.no,'Tanggal':r.tgl!=null?scwDayStr(r.tgl):'','Pelanggan':r.pel,'Wilayah':r.wil,'Nilai (tanpa PPN)':Math.round(r.nilai),'Sisa (tanpa PPN)':Math.round(r.sisa),'Jatuh Tempo':r.jt!=null?scwDayStr(r.jt):'','Status':r.lunas?'Lunas':(r.umur>0?'Lewat jatuh tempo':'Belum jatuh tempo'),'Umur lewat JT (hari)':r.umur!=null&&r.umur>0?r.umur:'','Parsial':r.par}));
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(a),'Piutang'); XLSX.writeFile(wb,'Piutang-'+scwDayStr(ptgToday()).replace(/\s+/g,'-')+'.xlsx'); toast('Excel diunduh','ok');
+}
+
 async function sphLoad(){
   try{
     const r=await fetchSheet(URL_SPH,2,1200);
