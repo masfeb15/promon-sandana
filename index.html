@@ -1992,6 +1992,7 @@ thead th{background:var(--surf2)}
         <select id="rsc-mode" onchange="buildRspChart()" aria-label="Tampilan"><option value="mon">Per periode</option><option value="cum">Kumulatif</option></select>
         <select id="rsc-group" onchange="buildRspChart()" aria-label="Pengelompokan" title="Gabungkan sales dalam satu grafik"><option value="s">Per sales</option><option value="w">Gabung per wilayah</option><option value="a">Gabung per area</option></select>
         <label class="scw-chk"><input type="checkbox" id="rsc-same" onchange="buildRspChart()"> Skala sama</label>
+        <label class="scw-chk" title="Tampilkan/sembunyikan garis rata-rata putus-putus oranye"><input type="checkbox" id="rsc-avg" checked onchange="buildRspChart()"> Garis rata-rata</label>
         <label class="scw-chk" title="Tambahkan garis putus-putus biru tua: nilai/jumlah penawaran (data Grafik Penawaran per Sales) dengan filter yang sama"><input type="checkbox" id="rsc-cmp" onchange="buildRspChart()"> Bandingkan dgn penawaran</label>
         <span style="flex:1"></span>
         <button type="button" class="scw-dl" onclick="rscImg()" title="Unduh grafik sebagai gambar PNG (ringkasan + grafik total)">🖼 Unduh Gambar</button>
@@ -8391,7 +8392,7 @@ function buildRspChart(){
   $('rsc-kpi').innerHTML=c('neu','Total '+(k==='n'?'SPI':'nilai'),scwEsc(F(total)),M.n+' '+M.unit+' · '+M.range)+c('neu','Rata-rata per '+M.unit,scwEsc(F(total/M.n)),'semua sales terpilih')+
     c('good','Sales aktif',String(rows.length),'mengirim SPI di periode')+c('good',U+' tertinggi',scwEsc(M.bins[pk].lbl),scwEsc(F(tv[pk])))+c('warn','Sales tertinggi',top?scwEsc(top.sc):'—',top?scwEsc(F(top.total)):'')+(CM?c('neu','Rasio SPI / penawaran',CM.sum>0?(total/CM.sum*100).toFixed(1)+'%':'—','penawaran '+scwEsc(F(CM.sum))):'');
   $('rsc-over-t').textContent=(cum?kN+' kumulatif':kN+' per '+M.unit)+' — semua sales terpilih';
-  $('rsc-over').innerHTML=sclLine(cum?cumA(tv):tv,M.bins.map(b=>b.lbl),{P,W:900,H:210,l:44,t:22,b:22,yl:true,fs:10,labelAll:M.n<=14,maxLbl:20,avg:cum?null:total/M.n,bg:'var(--surf)',cmp:CM?cv_(CM.tot):null,cmpL:true})+(CM?`<div class="mg-lg" style="margin-top:6px"><span><i style="background:var(--green)"></i>${kN}</span><span><i style="background:#3b82f6"></i>${k==='n'?'Jumlah penawaran':'Nilai penawaran'}</span></div>`:'');
+  $('rsc-over').innerHTML=sclLine(cum?cumA(tv):tv,M.bins.map(b=>b.lbl),{P,W:900,H:210,l:44,t:22,b:22,yl:true,fs:10,labelAll:M.n<=14,maxLbl:20,avg:cum||!$('rsc-avg').checked?null:total/M.n,bg:'var(--surf)',cmp:CM?cv_(CM.tot):null,cmpL:true})+(CM?`<div class="mg-lg" style="margin-top:6px"><span><i style="background:var(--green)"></i>${kN}</span><span><i style="background:#3b82f6"></i>${k==='n'?'Jumlah penawaran':'Nilai penawaran'}</span></div>`:'');
   $('rsc-rank-t').textContent='🏆 Ranking sales — '+kN.replace(/^./,c=>c.toLowerCase())+' (maks. 15) per status';
   $('rsc-rank').innerHTML=rows.length?rspHBar(rows.slice(0,15).map(o=>({l:o.sc,seg:k==='n'?o.segN:o.seg,tot:o.total})),F,k):'<div class="scw-empty">Tidak ada data.</div>';
   const ar=Object.values(M.AR).map(a=>{const sg=k==='n'?a.segN:a.seg; return {l:a.l,seg:sg,tot:sg.reduce((x,y)=>x+y,0)};}).filter(a=>a.tot>0).sort((a,b)=>b.tot-a.tot);
@@ -8411,7 +8412,7 @@ function buildRspChart(){
     $('rsc-sub').textContent+=' · digabung per '+gl;
     $('rsc-grid').innerHTML=gs.length?`<div class="scl-card" style="grid-column:1/-1"><div class="scl-h"><div class="scl-n"><b>Perbandingan per ${gl} — ${scwEsc(kN.replace(/^./,c=>c.toLowerCase()))}${cum?' kumulatif':' per '+M.unit}</b><small>semua sales dalam satu ${gl} digabung · ${gs.length} ${gl}</small></div></div>`+rspMulti(gs,M.bins.map(b=>b.lbl),k==='n'?(v=>String(Math.round(v))):mgS,900,240)+`</div>`+
       gs.map((g,i)=>`<div class="scl-card"><div class="scl-h"><span class="scl-rk" style="background:${g.c};color:#fff">${i+1}</span><div class="scl-n"><b>${scwEsc(g.l)}</b><small>${g.ns} sales</small></div><div class="scl-t">${scwEsc(F(g.total))}</div></div>`+
-        sclLine(g.vals,M.bins.map(b=>b.lbl),{P,W:300,H:112,ymax:yg,avg:cum?null:g.avg,labelAll:false,bg:'var(--surf)',maxLbl:6,cmp:g.cm})+
+        sclLine(g.vals,M.bins.map(b=>b.lbl),{P,W:300,H:112,ymax:yg,avg:cum||!$('rsc-avg').checked?null:g.avg,labelAll:false,bg:'var(--surf)',maxLbl:6,cmp:g.cm})+
         `<div class="scl-f"><span>Rata-rata ${scwEsc(F(g.avg))}/${M.unitS}</span><span>Puncak ${scwEsc(M.bins[g.peak].lbl)} · ${scwEsc(F(g[k][g.peak]))}</span></div></div>`).join(''):'<div class="scw-empty">Tidak ada data.</div>';
     return;
   }
@@ -8420,7 +8421,7 @@ function buildRspChart(){
   RSC_V.cards=rows.map((o,i)=>({i,c:null,t:o.sc,sub:(o.wil&&o.wil!=='LAINNYA'?o.wil+' · ':'')+o.area,tot:o.total,vals:cum?cumA(o[k]):o[k],cm:o.cm,avg:o.avg,pk:o.peak,pkv:o[k][o.peak]}));
   $('rsc-grid').innerHTML=rows.length?rows.map((o,i)=>{const vals=cum?cumA(o[k]):o[k];
     return `<div class="scl-card"><div class="scl-h"><span class="scl-rk">${i+1}</span><div class="scl-n"><b title="${scwEsc(o.sc)}">${scwEsc(o.sc)}</b><small>${scwEsc((o.wil&&o.wil!=='LAINNYA'?o.wil+' · ':'')+o.area)}</small></div><div class="scl-t">${scwEsc(F(o.total))}</div></div>`+
-      sclLine(vals,M.bins.map(b=>b.lbl),{P,W:300,H:112,ymax,avg:cum?null:o.avg,labelAll:false,bg:'var(--surf)',maxLbl:6,cmp:o.cm})+
+      sclLine(vals,M.bins.map(b=>b.lbl),{P,W:300,H:112,ymax,avg:cum||!$('rsc-avg').checked?null:o.avg,labelAll:false,bg:'var(--surf)',maxLbl:6,cmp:o.cm})+
       `<div class="scl-f"><span>Rata-rata ${scwEsc(F(o.avg))}/${M.unitS}</span><span>Puncak ${scwEsc(M.bins[o.peak].lbl)} · ${scwEsc(F(o[k][o.peak]))}</span></div></div>`;}).join(''):'<div class="scw-empty">Tidak ada sales untuk filter ini.</div>';
 }
 
@@ -8441,7 +8442,7 @@ function rscImg(){
   out+=T(pad,y+12,13,(cum?kN+' kumulatif':kN+' per '+M.unit)+' — semua sales terpilih',{c:'#1f3b73',b:1});
   if(CM){const lx=W-pad-330; out+=`<rect x="${lx}" y="${y+3}" width="14" height="4" style="fill:${P.ln2}"/>`+T(lx+20,y+10,11,kN,{c:'#333'})+`<line x1="${lx+130}" x2="${lx+146}" y1="${y+5}" y2="${y+5}" style="stroke:${P.cmp};stroke-width:2;stroke-dasharray:5 3"/>`+T(lx+152,y+10,11,k==='n'?'Jumlah penawaran':'Nilai penawaran',{c:'#333'});}
   y+=18;
-  const OH=240; out+=nest(sclLine(f1(tv),M.bins.map(b=>b.lbl),{P,W:W-pad*2,H:OH,l:46,t:22,b:22,yl:true,fs:10,labelAll:M.n<=14,maxLbl:20,avg:cum?null:total/M.n,bg:'#fff',cmp:CM?f1(CM.tot):null,cmpL:true}),pad,y,W-pad*2,OH); y+=OH+14;
+  const OH=240; out+=nest(sclLine(f1(tv),M.bins.map(b=>b.lbl),{P,W:W-pad*2,H:OH,l:46,t:22,b:22,yl:true,fs:10,labelAll:M.n<=14,maxLbl:20,avg:cum||!$('rsc-avg').checked?null:total/M.n,bg:'#fff',cmp:CM?f1(CM.tot):null,cmpL:true}),pad,y,W-pad*2,OH); y+=OH+14;
   out+=T(pad,y+10,9.5,'Satu data = satu SPI/proyek (Batal tidak dihitung), tanggal = Tgl SPI. Garis putus-putus oranye = rata-rata per '+M.unit+'.'+(CM?' Garis putus-putus biru tua = penawaran (filter sama).':''),{c:'#666'}); y+=pad;
   const H=Math.ceil(y), svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="font-family:Arial,Helvetica,sans-serif"><rect width="${W}" height="${H}" style="fill:#fff"/>${out}</svg>`;
   const img=new Image(), S=2;
